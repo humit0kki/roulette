@@ -1,63 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROULETTE // 01 — Stochastic Selection Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
 
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-pure: #000000;
+      --border-subtle: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #52525b;
+      --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-pure);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
+    button, input, textarea {
+      font-family: var(--font-mono);
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
 
-Roulette!
-START
-PROTOCOL SELECTION
-CHOOSE A THEME
-← BACK
-01 // PODCAST TOPIC
-Malaysian Life, Edu & Economy
-Light, relatable Malaysian moments plus candid takes on education, adulting, economics, and culture.
-20 TOPICS
-LAUNCH →
-02 // WHAT FOOD TO EAT
-Malaysian & Viral Cravings
-Settle the eternal makan debate — Sukiya, McD, Kedai Tomyam, Ayam Gepuk, Strawberry Matcha, Mochi Cheesecake & more.
-22 CHOICES
-LAUNCH →
-03 // RANDOM WORD
-One-Word Prompts
-Evocative single-word sparks for improv, creative writing, design sprints, or spontaneous icebreakers.
-24 WORDS
-LAUNCH →
-04 // CUSTOM SELECTOR
-Names & Numbers
-Add unlimited participants, paste comma or line-separated lists, or generate instant number ranges for draws.
-UNLIMITED
-CONFIGURE →
-04 // CUSTOM SELECTOR
-PARTICIPANTS & NUMBERS
-← THEMES
+    button {
+      cursor: pointer;
+    }
 
-ADD
+    .hidden {
+      display: none !important;
+    }
 
+    /* ==========================================================================
+       AMBIENT BACKGROUND (MONOCHROME MICRO-GRID + SUBTLE RADIAL GLOWS)
+       ========================================================================== */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #000000;
+    }
 
-GENERATE
-PARTICIPANTS: 0
-CLEAR ALL
-Add at least 2 entries to launch the wheel.
-MIN 2 ENTRIES REQUIRED
-LAUNCH WHEEL ← BACK AUDIO: ON
-01 // PODCAST TOPIC
-VEL: 00.0 // IDX: 00/00
-[ + CUSTOMIZE ]
+    .micro-grid {
+      position: absolute;
+      inset: -40px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 18%, rgba(0, 0, 0, 0.1) 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 18%, rgba(0, 0, 0, 0.1) 82%);
+    }
 
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: 0.2;
+      will-change: transform;
+    }
 
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      top: 10%;
+      left: 12%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(155, 190, 230, 0.14) 46%, transparent 72%);
+      animation: driftOrb1 24s ease-in-out infinite alternate;
+    }
 
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      bottom: 8%;
+      right: 10%;
+      background: radial-gradient(circle, rgba(220, 232, 255, 0.4) 0%, rgba(190, 170, 230, 0.12) 48%, transparent 72%);
+      animation: driftOrb2 28s ease-in-out infinite alternate;
+    }
 
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(150, 215, 255, 0.08) 52%, transparent 76%);
+      animation: pulseOrb 14s ease-in-out infinite alternate;
+    }
 
+    @keyframes driftOrb1 {
+      0% { transform: translate(-8%, -6%) scale(0.95); }
+      100% { transform: translate(16%, 12%) scale(1.12); }
+    }
 
-READY // FLICK OR SPIN
-SPIN
-DRAG, SCROLL, SPACE / ARROWS, OR PRESS SPIN
+    @keyframes driftOrb2 {
+      0% { transform: translate(10%, 8%) scale(1.06); }
+      100% { transform: translate(-18%, -14%) scale(0.92); }
+    }
 
-CUSTOMIZE LIST
-01 // PODCAST TOPIC — 20 ITEMS
-✕ CLOSE
+    @keyframes pulseOrb {
+      0% { transform: translate(-50%, -50%) scale(0.88); opacity: 0.14; }
+      100% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.26; }
+    }
 
-ADD
-Changes auto-save to this browser.
-RESET DEFAULT DONE
+    /* ==========================================================================
+       APP SHELL & SCREEN STATE MACHINE
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(16px, 3vw, 32px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.985);
+      transition:
+        opacity 0.45s var(--ease-out-expo),
+        transform 0.55s var(--ease-out-expo),
+        visibility 0.45s;
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ==========================================================================
+       SHARED BUTTONS & CONTROLS
+       ========================================================================== */
+    .glass-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.35),
+        inset 0 -1px 6px rgba(0, 0, 0, 0.5),
+        0 10px 28px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      transition: transform 0.2s var(--ease-out-expo), border-color 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+    }
+
+    .glass-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle 90px at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.28), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .glass-btn:hover::before {
+      opacity: 1;
+    }
+
+    .glass-btn:hover {
+      border-color: rgba(255, 255, 255, 0.52);
+      transform: translateY(-2px) scale(1.015);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.5),
+        0 14px 36px rgba(0, 0, 0, 0.8),
+        0 0 22px rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-btn:active {
+      transform: translateY(1px) scale(0.96);
+    }
+
+    .glass-btn:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .glass-btn-primary {
+      background: linear-gradient(135deg, #ffffff 0%, #dcdce4 100%);
+      color: #000000;
+      border-color: #ffffff;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 1),
+        0 10px 30px rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-btn-primary:hover {
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 1),
+        0 14px 40px rgba(255, 255, 255, 0.24);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn-accent {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    /* ==========================================================================
+       VIEW 1: START SCREEN
+       ========================================================================== */
+    #screen-landing {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .landing-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding: 0 16px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 9vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 22%, #8c8c96 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-btn {
+      padding: 18px 56px;
+      font-size: 0.92rem;
+      letter-spacing: 0.28em;
+    }
+
+    /* ==========================================================================
+       VIEW 2: THEME SELECTION SCREEN (4 CARDS, 2x2 RESPONSIVE GRID)
+       ========================================================================== */
+    #screen-themes {
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .themes-wrapper {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin: auto;
+      padding: 8px 0;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: clamp(1.3rem, 3.2vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      perspective: 1200px;
+    }
+
+    @media (max-width: 720px) {
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .theme-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 205px;
+      padding: 24px;
+      border-radius: 22px;
+      text-align: left;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 100%);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transform-style: preserve-3d;
+      transition: transform 0.25s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    .theme-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle 180px at var(--cx, 50%) var(--cy, 50%), rgba(255, 255, 255, 0.14), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .theme-card:hover::after {
+      opacity: 1;
+    }
+
+    .theme-card:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .card-index {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-top: 8px;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       VIEW 3A: CUSTOM CONFIGURATOR SCREEN
+       ========================================================================== */
+    #screen-custom {
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .custom-panel {
+      width: 100%;
+      max-width: 720px;
+      margin: auto;
+      padding: clamp(18px, 3vw, 28px);
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(22, 22, 26, 0.88), rgba(10, 10, 12, 0.94));
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    .custom-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .mono-input {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .mono-input:focus {
+      border-color: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .range-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 540px) {
+      .range-box {
+        grid-template-columns: 1fr 1fr;
+      }
+      .range-box button {
+        grid-column: span 2;
+      }
+    }
+
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .tag-list {
+      max-height: 190px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      align-content: flex-start;
+    }
+
+    .tag-list::-webkit-scrollbar,
+    .drawer-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .tag-list::-webkit-scrollbar-thumb,
+    .drawer-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+    }
+
+    .entry-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-primary);
+    }
+
+    .entry-tag button {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .entry-tag button:hover {
+      color: #ffffff;
+    }
+
+    .empty-hint {
+      width: 100%;
+      text-align: center;
+      padding: 22px 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .custom-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    /* ==========================================================================
+       VIEW 3B: 3D SCROLLING ROULETTE + MAGNIFYING LIQUID GLASS LENS
+       ========================================================================== */
+    #screen-roulette {
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .roulette-topbar {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topbar-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .theme-badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 42vw;
+    }
+
+    .wheel-telemetry {
+      font-size: 0.64rem;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Main 3D Wheel Stage */
+    .wheel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      flex: 1;
+      min-height: 330px;
+      max-height: 580px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1100px;
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+    }
+
+    .wheel-stage.dragging {
+      cursor: grabbing;
+    }
+
+    .wheel-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      background: linear-gradient(
+        180deg,
+        #000000 0%,
+        rgba(0, 0, 0, 0.88) 12%,
+        rgba(0, 0, 0, 0) 34%,
+        rgba(0, 0, 0, 0) 66%,
+        rgba(0, 0, 0, 0.88) 88%,
+        #000000 100%
+      );
+    }
+
+    .wheel-cylinder {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* ZERO CLIPPING: Full natural wrapping for all roulette items */
+    .wheel-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(86vw, 560px);
+      text-align: center;
+      font-size: clamp(1.25rem, 3.2vw, 1.8rem);
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.92);
+      padding: 0 24px;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      will-change: transform, opacity, filter;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Multi-line podcast mode typography */
+    .wheel-stage.mode-multiline .wheel-item {
+      font-size: clamp(0.9rem, 2.2vw, 1.2rem);
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+
+    .wheel-item.is-selected {
+      color: #ffffff;
+      text-shadow:
+        0 0 18px rgba(255, 255, 255, 0.34),
+        0 2px 14px rgba(0, 0, 0, 0.95);
+    }
+
+    /* ==========================================================================
+       MAGNIFYING LIQUID GLASS FOCAL CAPSULE (ZERO BACKDROP BLUR FOR RAZOR CLARITY)
+       ========================================================================== */
+    .liquid-lens-anchor {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(92vw, 620px);
+      height: 92px;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      pointer-events: none;
+      perspective: 900px;
+      transition: height 0.35s var(--ease-out-expo);
+    }
+
+    .wheel-stage.mode-multiline .liquid-lens-anchor {
+      height: 128px;
+    }
+
+    .liquid-lens {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 26px;
+      will-change: transform;
+      transform-style: preserve-3d;
+
+      /* Crystal-clear optical glass — NO backdrop blur so locked text stays 100% razor-sharp */
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.11) 0%,
+        rgba(255, 255, 255, 0.02) 45%,
+        rgba(175, 215, 255, 0.045) 72%,
+        rgba(255, 255, 255, 0.09) 100%
+      );
+      backdrop-filter: saturate(175%) contrast(114%) brightness(1.08);
+      -webkit-backdrop-filter: saturate(175%) contrast(114%) brightness(1.08);
+
+      /* Multi-layered physical glass rim, chromatic dispersion & inner depth shadow */
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -2px 8px rgba(0, 0, 0, 0.65),
+        inset 14px 0 24px -14px rgba(150, 225, 255, 0.4),
+        inset -14px 0 24px -14px rgba(225, 175, 255, 0.36),
+        0 18px 46px rgba(0, 0, 0, 0.72),
+        0 0 1px rgba(255, 255, 255, 0.5);
+      overflow: hidden;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+    }
+
+    .liquid-lens.locked {
+      border-color: rgba(255, 255, 255, 0.74);
+      backdrop-filter: saturate(195%) contrast(120%) brightness(1.14);
+      -webkit-backdrop-filter: saturate(195%) contrast(120%) brightness(1.14);
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.92),
+        inset 0 -2px 10px rgba(0, 0, 0, 0.72),
+        inset 18px 0 30px -12px rgba(165, 235, 255, 0.58),
+        inset -18px 0 30px -12px rgba(235, 185, 255, 0.52),
+        0 22px 60px rgba(0, 0, 0, 0.88),
+        0 0 42px rgba(255, 255, 255, 0.16);
+    }
+
+    .lens-refract-layer {
+      position: absolute;
+      inset: -10px;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse 65% 120% at var(--gx, 50%) var(--gy, 20%), rgba(255, 255, 255, 0.2), transparent 62%),
+        linear-gradient(90deg, rgba(160, 220, 255, 0.09), transparent 22%, transparent 78%, rgba(215, 175, 255, 0.09));
+      filter: url(#liquid-refract);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .lens-specular {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle 190px at var(--gx, 50%) var(--gy, 20%),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.07) 38%,
+        transparent 72%
+      );
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .lens-reticle {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.85);
+      transform: translateY(-50%);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+    .lens-reticle.left { left: 10px; }
+    .lens-reticle.right { right: 10px; }
+
+    /* Bottom Controls */
+    .roulette-footer {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+      padding-bottom: 4px;
+    }
+
+    .lock-status {
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      min-height: 18px;
+      transition: color 0.3s ease;
+    }
+
+    .lock-status.is-locked {
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+    }
+
+    .roulette-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hint-caption {
+      font-size: 0.64rem;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       UNIVERSAL CUSTOMIZE SLIDE-OVER GLASS DRAWER
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .customize-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(92vw, 440px);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px 20px;
+      background: linear-gradient(165deg, rgba(20, 20, 24, 0.94), rgba(8, 8, 10, 0.98));
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.85);
+      transform: translateX(100%);
+      transition: transform 0.38s var(--ease-out-expo);
+    }
+
+    .customize-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .drawer-sub {
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+
+    .drawer-item-text {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .drawer-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .drawer-del-btn:hover:not(:disabled) {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-del-btn:disabled {
+      opacity: 0.22;
+      cursor: not-allowed;
+    }
+
+    .drawer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-feedback {
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      min-height: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .roulette-topbar {
+        flex-wrap: wrap;
+      }
+      .topbar-center {
+        order: 3;
+        width: 100%;
+      }
+      .theme-badge {
+        max-width: 100%;
+      }
+      .wheel-stage.mode-multiline .liquid-lens-anchor {
+        height: 132px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG Liquid Refraction Filter -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="2" seed="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Ambient Monochrome Grid & Radial Glows -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="micro-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ====================================================================
+         SCREEN 1: START SCREEN
+         ==================================================================== -->
+    <section id="screen-landing" class="screen active">
+      <div class="landing-hero">
+        <h1 class="hero-title">Roulette!</h1>
+        <button id="btn-start" type="button" class="glass-btn glass-btn-primary start-btn">
+          START
+        </button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 2: THEME SELECTION (4 CARDS)
+         ==================================================================== -->
+    <section id="screen-themes" class="screen">
+      <div class="themes-wrapper">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">Protocol Selection</div>
+            <h2 class="section-title">CHOOSE A THEME</h2>
+          </div>
+          <button id="btn-back-landing" type="button" class="icon-btn">← BACK</button>
+        </div>
+
+        <div class="theme-grid">
+          <button type="button" class="theme-card" data-theme="podcast">
+            <div>
+              <div class="card-index">01 // PODCAST TOPIC</div>
+              <h3 class="card-title">Malaysian Life, Edu &amp; Economy</h3>
+              <p class="card-desc">
+                Light, relatable Malaysian moments plus candid takes on education, adulting, economics, and culture.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span id="count-badge-podcast">20 TOPICS</span>
+              <span>LAUNCH →</span>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme="food">
+            <div>
+              <div class="card-index">02 // WHAT FOOD TO EAT</div>
+              <h3 class="card-title">Malaysian &amp; Viral Cravings</h3>
+              <p class="card-desc">
+                Settle the eternal makan debate — Sukiya, McD, Kedai Tomyam, Ayam Gepuk, Strawberry Matcha, Mochi Cheesecake &amp; more.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span id="count-badge-food">22 CHOICES</span>
+              <span>LAUNCH →</span>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme="word">
+            <div>
+              <div class="card-index">03 // RANDOM WORD</div>
+              <h3 class="card-title">One-Word Prompts</h3>
+              <p class="card-desc">
+                Evocative single-word sparks for improv, creative writing, design sprints, or spontaneous icebreakers.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span id="count-badge-word">24 WORDS</span>
+              <span>LAUNCH →</span>
+            </div>
+          </button>
+
+          <button type="button" class="theme-card" data-theme="custom">
+            <div>
+              <div class="card-index">04 // CUSTOM SELECTOR</div>
+              <h3 class="card-title">Names &amp; Numbers</h3>
+              <p class="card-desc">
+                Add unlimited participants, paste comma or line-separated lists, or generate instant number ranges for draws.
+              </p>
+            </div>
+            <div class="card-footer">
+              <span id="count-badge-custom">UNLIMITED</span>
+              <span>CONFIGURE →</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 3A: CUSTOM CONFIGURATOR
+         ==================================================================== -->
+    <section id="screen-custom" class="screen">
+      <div class="custom-panel">
+        <div class="custom-top">
+          <div>
+            <div class="section-eyebrow">04 // Custom Selector</div>
+            <h2 class="section-title">PARTICIPANTS &amp; NUMBERS</h2>
+          </div>
+          <button id="btn-back-themes-custom" type="button" class="icon-btn">← THEMES</button>
+        </div>
+
+        <div class="input-row">
+          <input
+            id="input-custom-entry"
+            class="mono-input"
+            type="text"
+            placeholder="Add name/number (or paste comma-separated list)..."
+            autocomplete="off"
+          />
+          <button id="btn-add-entry" type="button" class="glass-btn">ADD</button>
+        </div>
+
+        <div class="range-box">
+          <input id="input-range-from" class="mono-input" type="number" value="1" placeholder="Start (e.g. 1)" />
+          <input id="input-range-to" class="mono-input" type="number" value="20" placeholder="End (e.g. 20)" />
+          <button id="btn-generate-range" type="button" class="glass-btn">GENERATE</button>
+        </div>
+
+        <div class="list-meta">
+          <span id="custom-count">PARTICIPANTS: 0</span>
+          <button id="btn-clear-custom" type="button" class="icon-btn" style="padding:6px 12px;">CLEAR ALL</button>
+        </div>
+
+        <div id="custom-tag-list" class="tag-list">
+          <div class="empty-hint">Add at least 2 entries to launch the wheel.</div>
+        </div>
+
+        <div class="custom-actions">
+          <span style="font-size:0.68rem;color:var(--text-muted);">MIN 2 ENTRIES REQUIRED</span>
+          <button id="btn-launch-custom" type="button" class="glass-btn glass-btn-primary" disabled>
+            LAUNCH WHEEL
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SCREEN 3B: 3D SCROLLING ROULETTE SCREEN
+         ==================================================================== -->
+    <section id="screen-roulette" class="screen">
+      <div class="roulette-topbar">
+        <div class="topbar-left">
+          <button id="btn-back-themes" type="button" class="icon-btn">← BACK</button>
+          <button id="btn-sound-toggle" type="button" class="icon-btn" aria-pressed="true">AUDIO: ON</button>
+        </div>
+
+        <div class="topbar-center">
+          <div id="active-theme-label" class="theme-badge">01 // PODCAST TOPIC</div>
+          <div id="wheel-telemetry" class="wheel-telemetry">VEL: 00.0 // IDX: 00/00</div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-open-customize" type="button" class="icon-btn icon-btn-accent">[ + CUSTOMIZE ]</button>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Wheel + Magnifying Liquid Glass Lens -->
+      <div id="wheel-stage" class="wheel-stage">
+        <div class="wheel-vignette"></div>
+        <div id="wheel-cylinder" class="wheel-cylinder"></div>
+
+        <div class="liquid-lens-anchor">
+          <div id="liquid-lens" class="liquid-lens">
+            <div class="lens-refract-layer"></div>
+            <div class="lens-specular"></div>
+            <div class="lens-reticle left"></div>
+            <div class="lens-reticle right"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="roulette-footer">
+        <div id="lock-status" class="lock-status">READY // FLICK OR SPIN</div>
+        <div class="roulette-actions">
+          <button id="btn-spin" type="button" class="glass-btn glass-btn-primary">SPIN</button>
+          <button id="btn-remove-spin" type="button" class="glass-btn hidden">REMOVE &amp; SPIN</button>
+        </div>
+        <div class="hint-caption">DRAG, SCROLL, SPACE / ARROWS, OR PRESS SPIN</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ====================================================================
+       UNIVERSAL CUSTOMIZE GLASS DRAWER (FOR ANY THEME)
+       ==================================================================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="customize-drawer" class="customize-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">CUSTOMIZE LIST</div>
+        <div id="drawer-theme-sub" class="drawer-sub">01 // PODCAST TOPIC — 20 ITEMS</div>
+      </div>
+      <button id="btn-close-drawer" type="button" class="icon-btn">✕ CLOSE</button>
+    </div>
+
+    <div class="input-row">
+      <input
+        id="input-drawer-add"
+        class="mono-input"
+        type="text"
+        placeholder="Add topic or suggestion..."
+        autocomplete="off"
+      />
+      <button id="btn-drawer-add" type="button" class="glass-btn" style="padding:10px 18px;">ADD</button>
+    </div>
+
+    <div id="drawer-feedback" class="drawer-feedback">Changes auto-save to this browser.</div>
+
+    <div id="drawer-list" class="drawer-list"></div>
+
+    <div class="drawer-footer">
+      <button id="btn-drawer-reset" type="button" class="icon-btn">RESET DEFAULTS</button>
+      <button id="btn-drawer-done" type="button" class="glass-btn glass-btn-primary" style="padding:10px 22px;">DONE</button>
+    </div>
+  </aside>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      /* ========================================================================
+         CURATED PRESET DATASETS
+         ======================================================================== */
+      const STORAGE_KEY = 'roulette01_custom_lists_v2';
+
+      const DEFAULT_DATASETS = {
+        podcast: {
+          label: '01 // PODCAST TOPIC',
+          multiline: true,
+          items: [
+            'BNPL or Save Your Wallet?',
+            'Why Is Everything RM15+ Now?',
+            "Mamak at 2AM: Malaysia's Real Therapy",
+            "Do Straight A's Still Matter Today?",
+            'Uni Degree vs Skills: What Pays Off?',
+            'RM15 Coffee, RM10 Parking: KL Math',
+            "Why We Say 'On The Way' Still at Home",
+            'PTPTN, Saving & Adulting on Entry Pay',
+            'Hustle Culture vs Quiet Living in MY',
+            'Exam-Driven Schools vs Real-World Skills',
+            'Why Viral Food Queues Feel So Malaysian',
+            'Renting vs Living With Parents in Your 20s',
+            "Is 'Bahasa Rojak' Our True Superpower?",
+            'Subsidies, EVs & The Cost of Commuting',
+            'Are Malaysian Work Hours Worth The Pay?',
+            'Open House Culture & Awkward Raya Questions',
+            'Brain Drain: Stay Home or Work Abroad?',
+            'Cashless Society: Spending Without Feeling It',
+            "Why We Apologize With 'Sorry Lah'",
+            'AI in Uni Assignments: Help or Shortcut?'
+          ]
+        },
+        food: {
+          label: '02 // WHAT FOOD TO EAT',
+          multiline: false,
+          items: [
+            'Sukiya',
+            'McD',
+            'Kedai Tomyam',
+            'Masak Sendiri',
+            'Burger Ramly',
+            'Ayam Gepuk',
+            'Dessert',
+            'Diet Dulu',
+            'Nasi Lemak',
+            'Mamak 2AM',
+            'Char Kuey Teow',
+            'Banana Leaf',
+            'Roti Canai',
+            'Strawberry Matcha',
+            'Tiramisu',
+            'Mochi Cheesecake',
+            'Spud Potatoes',
+            'Chili Pan Mee',
+            'Roti John Cheese',
+            'Nasi Kandar',
+            'Korean Fried Chicken',
+            'Satay'
+          ]
+        },
+        word: {
+          label: '03 // RANDOM WORD',
+          multiline: false,
+          items: [
+            'Nostalgia',
+            'Monsoon',
+            'Velocity',
+            'Paradox',
+            'Velvet',
+            'Echo',
+            'Gravity',
+            'Mirage',
+            'Catalyst',
+            'Solitude',
+            'Static',
+            'Ritual',
+            'Horizon',
+            'Pulse',
+            'Alchemy',
+            'Drift',
+            'Labyrinth',
+            'Threshold',
+            'Orbit',
+            'Momentum',
+            'Silence',
+            'Afterglow',
+            'Signal',
+            'Origin'
+          ]
+        },
+        custom: {
+          label: '04 // CUSTOM SELECTOR',
+          multiline: false,
+          items: []
+        }
+      };
+
+      /* ========================================================================
+         SAFE LOCALSTORAGE PERSISTENCE
+         ======================================================================== */
+      function loadSavedLists() {
+        const result = {
+          podcast: [...DEFAULT_DATASETS.podcast.items],
+          food: [...DEFAULT_DATASETS.food.items],
+          word: [...DEFAULT_DATASETS.word.items],
+          custom: []
+        };
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return result;
+          const parsed = JSON.parse(raw);
+          ['podcast', 'food', 'word', 'custom'].forEach((key) => {
+            if (Array.isArray(parsed[key])) {
+              const cleaned = parsed[key].map((s) => String(s).trim()).filter(Boolean);
+              if (key === 'custom' || cleaned.length >= 2) {
+                result[key] = cleaned;
+              }
+            }
+          });
+        } catch (_) {
+          // Ignore storage restrictions
+        }
+        return result;
+      }
+
+      function saveLists(lists) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lists));
+        } catch (_) {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      /* ========================================================================
+         SAFE WEB AUDIO SYNTHESIZER (TICK & LOCK CHIME)
+         ======================================================================== */
+      const SoundEngine = {
+        ctx: null,
+        enabled: true,
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          } catch (_) {}
+        },
+
+        playTick(speed = 1) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const baseFreq = 680 + Math.min(speed * 18, 420);
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 0.028);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.032);
+          } catch (_) {}
+        },
+
+        playLockChime() {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const freqs = [523.25, 783.99, 1046.5];
+            freqs.forEach((f, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + idx * 0.035);
+              gain.gain.setValueAtTime(0.001, now + idx * 0.035);
+              gain.gain.linearRampToValueAtTime(0.06 / (idx + 1), now + idx * 0.035 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.035 + 0.55);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + idx * 0.035);
+              osc.stop(now + idx * 0.035 + 0.6);
+            });
+          } catch (_) {}
+        }
+      };
+
+      /* ========================================================================
+         APP STATE & DOM REFERENCES
+         ======================================================================== */
+      const savedLists = loadSavedLists();
+
+      const state = {
+        currentScreen: 'landing',
+        activeTheme: 'podcast',
+        lists: savedLists,
+        items: [...savedLists.podcast],
+        drawerOpen: false
+      };
+
+      const screens = {
+        landing: document.getElementById('screen-landing'),
+        themes: document.getElementById('screen-themes'),
+        custom: document.getElementById('screen-custom'),
+        roulette: document.getElementById('screen-roulette')
+      };
+
+      const btnStart = document.getElementById('btn-start');
+      const btnBackLanding = document.getElementById('btn-back-landing');
+      const btnBackThemes = document.getElementById('btn-back-themes');
+      const btnBackThemesCustom = document.getElementById('btn-back-themes-custom');
+      const btnSoundToggle = document.getElementById('btn-sound-toggle');
+      const btnOpenCustomize = document.getElementById('btn-open-customize');
+      const activeThemeLabel = document.getElementById('active-theme-label');
+
+      // Theme count badges
+      const countBadges = {
+        podcast: document.getElementById('count-badge-podcast'),
+        food: document.getElementById('count-badge-food'),
+        word: document.getElementById('count-badge-word'),
+        custom: document.getElementById('count-badge-custom')
+      };
+
+      // Custom configurator elements
+      const inputCustomEntry = document.getElementById('input-custom-entry');
+      const btnAddEntry = document.getElementById('btn-add-entry');
+      const inputRangeFrom = document.getElementById('input-range-from');
+      const inputRangeTo = document.getElementById('input-range-to');
+      const btnGenerateRange = document.getElementById('btn-generate-range');
+      const customCount = document.getElementById('custom-count');
+      const customTagList = document.getElementById('custom-tag-list');
+      const btnClearCustom = document.getElementById('btn-clear-custom');
+      const btnLaunchCustom = document.getElementById('btn-launch-custom');
+
+      // Roulette elements
+      const wheelStage = document.getElementById('wheel-stage');
+      const wheelCylinder = document.getElementById('wheel-cylinder');
+      const liquidLens = document.getElementById('liquid-lens');
+      const lockStatus = document.getElementById('lock-status');
+      const wheelTelemetry = document.getElementById('wheel-telemetry');
+      const btnSpin = document.getElementById('btn-spin');
+      const btnRemoveSpin = document.getElementById('btn-remove-spin');
+
+      // Customize drawer elements
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const customizeDrawer = document.getElementById('customize-drawer');
+      const drawerThemeSub = document.getElementById('drawer-theme-sub');
+      const inputDrawerAdd = document.getElementById('input-drawer-add');
+      const btnDrawerAdd = document.getElementById('btn-drawer-add');
+      const drawerFeedback = document.getElementById('drawer-feedback');
+      const drawerList = document.getElementById('drawer-list');
+      const btnCloseDrawer = document.getElementById('btn-close-drawer');
+      const btnDrawerReset = document.getElementById('btn-drawer-reset');
+      const btnDrawerDone = document.getElementById('btn-drawer-done');
+
+      function updateThemeBadges() {
+        countBadges.podcast.textContent = `${state.lists.podcast.length} TOPICS`;
+        countBadges.food.textContent = `${state.lists.food.length} CHOICES`;
+        countBadges.word.textContent = `${state.lists.word.length} WORDS`;
+        countBadges.custom.textContent = state.lists.custom.length > 0
+          ? `${state.lists.custom.length} SAVED`
+          : 'UNLIMITED';
+      }
+      updateThemeBadges();
+
+      function showScreen(name) {
+        Object.entries(screens).forEach(([key, el]) => {
+          if (el) el.classList.toggle('active', key === name);
+        });
+        state.currentScreen = name;
+        if (name === 'themes') updateThemeBadges();
+      }
+
+      /* ========================================================================
+         INTERACTIVE BUTTON GLINT & 3D THEME CARDS
+         ======================================================================== */
+      document.querySelectorAll('.glass-btn').forEach((btn) => {
+        btn.addEventListener('pointermove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          btn.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          btn.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      document.querySelectorAll('.theme-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - y) * 10;
+          const ry = (x - 0.5) * 10;
+          card.style.setProperty('--cx', `${x * 100}%`);
+          card.style.setProperty('--cy', `${y * 100}%`);
+          card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+
+        card.addEventListener('click', () => {
+          SoundEngine.init();
+          const theme = card.dataset.theme;
+          if (theme === 'custom') {
+            showScreen('custom');
+            renderCustomList();
+          } else if (DEFAULT_DATASETS[theme]) {
+            launchRoulette(theme);
+          }
+        });
+      });
+
+      btnStart.addEventListener('click', () => {
+        SoundEngine.init();
+        requestGyroPermission();
+        showScreen('themes');
+      });
+
+      btnBackLanding.addEventListener('click', () => showScreen('landing'));
+      btnBackThemes.addEventListener('click', () => {
+        closeCustomizeDrawer();
+        showScreen('themes');
+      });
+      btnBackThemesCustom.addEventListener('click', () => showScreen('themes'));
+
+      btnSoundToggle.addEventListener('click', () => {
+        SoundEngine.enabled = !SoundEngine.enabled;
+        btnSoundToggle.textContent = SoundEngine.enabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+        btnSoundToggle.setAttribute('aria-pressed', String(SoundEngine.enabled));
+      });
+
+      /* ========================================================================
+         CUSTOM CONFIGURATOR (SCREEN 3A)
+         ======================================================================== */
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function renderCustomList() {
+        const list = state.lists.custom;
+        customCount.textContent = `PARTICIPANTS: ${list.length}`;
+        btnLaunchCustom.disabled = list.length < 2;
+
+        if (list.length === 0) {
+          customTagList.innerHTML = '<div class="empty-hint">Add at least 2 entries to launch the wheel.</div>';
+          return;
+        }
+
+        const maxDisplay = 250;
+        const fragment = document.createDocumentFragment();
+        const slice = list.slice(0, maxDisplay);
+
+        slice.forEach((item, idx) => {
+          const tag = document.createElement('span');
+          tag.className = 'entry-tag';
+          tag.innerHTML = `<span>${escapeHtml(item)}</span><button type="button" aria-label="Remove">&times;</button>`;
+          tag.querySelector('button').addEventListener('click', () => {
+            state.lists.custom.splice(idx, 1);
+            saveLists(state.lists);
+            renderCustomList();
+          });
+          fragment.appendChild(tag);
+        });
+
+        if (list.length > maxDisplay) {
+          const more = document.createElement('span');
+          more.className = 'entry-tag';
+          more.style.opacity = '0.6';
+          more.textContent = `+ ${list.length - maxDisplay} more`;
+          fragment.appendChild(more);
+        }
+
+        customTagList.innerHTML = '';
+        customTagList.appendChild(fragment);
+      }
+
+      function addCustomEntriesFromInput() {
+        const raw = inputCustomEntry.value.trim();
+        if (!raw) return;
+        const parsed = raw
+          .split(/[\n,]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (parsed.length > 0) {
+          state.lists.custom.push(...parsed);
+          saveLists(state.lists);
+          inputCustomEntry.value = '';
+          inputCustomEntry.focus();
+          renderCustomList();
+        }
+      }
+
+      btnAddEntry.addEventListener('click', addCustomEntriesFromInput);
+      inputCustomEntry.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomEntriesFromInput();
+        }
+      });
+
+      btnGenerateRange.addEventListener('click', () => {
+        const from = parseInt(inputRangeFrom.value, 10);
+        const to = parseInt(inputRangeTo.value, 10);
+        if (Number.isNaN(from) || Number.isNaN(to)) return;
+        const start = Math.min(from, to);
+        const end = Math.max(from, to);
+        const count = Math.min(end - start + 1, 10000);
+        for (let i = 0; i < count; i++) {
+          state.lists.custom.push(String(start + i));
+        }
+        saveLists(state.lists);
+        renderCustomList();
+      });
+
+      btnClearCustom.addEventListener('click', () => {
+        state.lists.custom = [];
+        saveLists(state.lists);
+        renderCustomList();
+      });
+
+      btnLaunchCustom.addEventListener('click', () => {
+        if (state.lists.custom.length < 2) return;
+        launchRoulette('custom');
+      });
+
+      /* ========================================================================
+         UNIVERSAL CUSTOMIZE DRAWER (FOR ALL 4 THEMES)
+         ======================================================================== */
+      function openCustomizeDrawer() {
+        state.drawerOpen = true;
+        drawerBackdrop.classList.add('open');
+        customizeDrawer.classList.add('open');
+        customizeDrawer.setAttribute('aria-hidden', 'false');
+        btnDrawerReset.classList.toggle('hidden', state.activeTheme === 'custom');
+        drawerFeedback.textContent = 'Changes auto-save to this browser.';
+        renderDrawerList();
+        setTimeout(() => inputDrawerAdd.focus(), 180);
+      }
+
+      function closeCustomizeDrawer() {
+        state.drawerOpen = false;
+        drawerBackdrop.classList.remove('open');
+        customizeDrawer.classList.remove('open');
+        customizeDrawer.setAttribute('aria-hidden', 'true');
+      }
+
+      function syncActiveItemsFromTheme() {
+        const theme = state.activeTheme;
+        state.items = [...state.lists[theme]];
+        const baseLabel = DEFAULT_DATASETS[theme].label;
+        activeThemeLabel.textContent = theme === 'custom'
+          ? `${baseLabel} (${state.items.length})`
+          : baseLabel;
+        updateThemeBadges();
+      }
+
+      function renderDrawerList() {
+        const theme = state.activeTheme;
+        const list = state.lists[theme];
+        drawerThemeSub.textContent = `${DEFAULT_DATASETS[theme].label} — ${list.length} ITEMS`;
+
+        const fragment = document.createDocumentFragment();
+        const canDelete = list.length > 2;
+
+        list.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'drawer-item';
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'drawer-item-text';
+          textSpan.textContent = item;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'drawer-del-btn';
+          delBtn.innerHTML = '&times;';
+          delBtn.disabled = !canDelete;
+          delBtn.setAttribute('aria-label', `Remove ${item}`);
+          delBtn.addEventListener('click', () => {
+            if (state.lists[theme].length <= 2) return;
+            state.lists[theme].splice(idx, 1);
+            saveLists(state.lists);
+            syncActiveItemsFromTheme();
+            renderDrawerList();
+            drawerFeedback.textContent = 'Item removed.';
+          });
+
+          row.appendChild(textSpan);
+          row.appendChild(delBtn);
+          fragment.appendChild(row);
+        });
+
+        drawerList.innerHTML = '';
+        drawerList.appendChild(fragment);
+      }
+
+      function addDrawerItem() {
+        const raw = inputDrawerAdd.value.trim();
+        if (!raw) return;
+        const theme = state.activeTheme;
+        const entries = raw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+        if (entries.length === 0) return;
+
+        state.lists[theme].unshift(...entries);
+        saveLists(state.lists);
+        syncActiveItemsFromTheme();
+        inputDrawerAdd.value = '';
+        inputDrawerAdd.focus();
+        renderDrawerList();
+        drawerFeedback.textContent = `Added ${entries.length} item${entries.length > 1 ? 's' : ''}.`;
+      }
+
+      btnOpenCustomize.addEventListener('click', openCustomizeDrawer);
+      btnCloseDrawer.addEventListener('click', closeCustomizeDrawer);
+      btnDrawerDone.addEventListener('click', closeCustomizeDrawer);
+      drawerBackdrop.addEventListener('click', closeCustomizeDrawer);
+
+      btnDrawerAdd.addEventListener('click', addDrawerItem);
+      inputDrawerAdd.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addDrawerItem();
+        }
+      });
+
+      btnDrawerReset.addEventListener('click', () => {
+        const theme = state.activeTheme;
+        if (theme === 'custom') return;
+        state.lists[theme] = [...DEFAULT_DATASETS[theme].items];
+        saveLists(state.lists);
+        syncActiveItemsFromTheme();
+        renderDrawerList();
+        drawerFeedback.textContent = 'Restored default list.';
+      });
+
+      /* ========================================================================
+         3D SCROLLING ROULETTE PHYSICS ENGINE
+         ======================================================================== */
+      const VISIBLE_SLOTS = 11;
+      const HALF_SLOTS = Math.floor(VISIBLE_SLOTS / 2);
+      const slotNodes = [];
+
+      for (let i = 0; i < VISIBLE_SLOTS; i++) {
+        const el = document.createElement('div');
+        el.className = 'wheel-item';
+        wheelCylinder.appendChild(el);
+        slotNodes.push(el);
+      }
+
+      const physics = {
+        pos: 0,
+        vel: 0,
+        dragging: false,
+        dragMoved: false,
+        startY: 0,
+        lastY: 0,
+        lastTime: 0,
+        dragVel: 0,
+        snapping: false,
+        targetIndex: 0,
+        locked: false,
+        lockBlend: 0,
+        lastTickIndex: 0
+      };
+
+      const lens = {
+        targetRx: 0, targetRy: 0, rx: 0, ry: 0,
+        targetSx: 1, targetSy: 1, sx: 1, sy: 1,
+        gx: 50, gy: 20, targetGx: 50, targetGy: 20,
+        pressed: false,
+        hasGyro: false
+      };
+
+      function wrapIndex(index, len) {
+        return ((index % len) + len) % len;
+      }
+
+      function launchRoulette(theme) {
+        state.activeTheme = theme;
+        syncActiveItemsFromTheme();
+
+        const isMultiline = Boolean(DEFAULT_DATASETS[theme] && DEFAULT_DATASETS[theme].multiline);
+        wheelStage.classList.toggle('mode-multiline', isMultiline);
+        btnRemoveSpin.classList.add('hidden');
+
+        physics.pos = Math.floor(Math.random() * Math.max(1, state.items.length));
+        physics.vel = 0;
+        physics.snapping = false;
+        physics.locked = false;
+        physics.lockBlend = 0;
+        physics.lastTickIndex = Math.round(physics.pos);
+
+        liquidLens.classList.remove('locked');
+        lockStatus.textContent = 'READY // FLICK OR SPIN';
+        lockStatus.classList.remove('is-locked');
+        btnSpin.textContent = 'SPIN';
+
+        showScreen('roulette');
+      }
+
+      function triggerSpin() {
+        if (state.items.length < 2) return;
+        SoundEngine.init();
+        physics.locked = false;
+        physics.snapping = false;
+        liquidLens.classList.remove('locked');
+        lockStatus.textContent = 'SPINNING // DECELERATING';
+        lockStatus.classList.remove('is-locked');
+        btnRemoveSpin.classList.add('hidden');
+
+        physics.vel = 24 + Math.random() * 18;
+        lens.sx = 1.03;
+        lens.sy = 0.94;
+      }
+
+      btnSpin.addEventListener('click', triggerSpin);
+
+      btnRemoveSpin.addEventListener('click', () => {
+        if (state.activeTheme !== 'custom' || state.items.length <= 2) return;
+        const removeIdx = wrapIndex(Math.round(physics.pos), state.items.length);
+        state.lists.custom.splice(removeIdx, 1);
+        saveLists(state.lists);
+        syncActiveItemsFromTheme();
+        triggerSpin();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.currentScreen !== 'roulette' || state.drawerOpen) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          triggerSpin();
+        } else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+          e.preventDefault();
+          SoundEngine.init();
+          physics.locked = false;
+          physics.snapping = true;
+          liquidLens.classList.remove('locked');
+          btnRemoveSpin.classList.add('hidden');
+          const dir = e.code === 'ArrowDown' ? 1 : -1;
+          physics.targetIndex = Math.round(physics.pos) + dir;
+        }
+      });
+
+      /* ========================================================================
+         POINTER DRAG / FLICK + 3D TOUCH GEL DYNAMICS
+         ======================================================================== */
+      function updateLensPointer(e) {
+        const rect = wheelStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        lens.targetGx = nx * 100;
+        lens.targetGy = ny * 100;
+        if (!lens.hasGyro) {
+          lens.targetRx = (0.5 - ny) * 14;
+          lens.targetRy = (nx - 0.5) * 16;
+        }
+      }
+
+      wheelStage.addEventListener('pointerdown', (e) => {
+        SoundEngine.init();
+        try {
+          wheelStage.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        wheelStage.classList.add('dragging');
+
+        physics.dragging = true;
+        physics.dragMoved = false;
+        physics.startY = e.clientY;
+        physics.lastY = e.clientY;
+        physics.lastTime = performance.now();
+        physics.dragVel = 0;
+
+        lens.pressed = true;
+        lens.targetSx = 1.045;
+        lens.targetSy = 0.9;
+        updateLensPointer(e);
+      });
+
+      wheelStage.addEventListener('pointermove', (e) => {
+        updateLensPointer(e);
+        if (!physics.dragging) return;
+
+        const totalMove = Math.abs(e.clientY - physics.startY);
+        if (!physics.dragMoved && totalMove > 5) {
+          physics.dragMoved = true;
+          physics.snapping = false;
+          physics.locked = false;
+          physics.vel = 0;
+          liquidLens.classList.remove('locked');
+          lockStatus.textContent = 'MANUAL // RELEASE TO LOCK';
+          lockStatus.classList.remove('is-locked');
+          btnRemoveSpin.classList.add('hidden');
+        }
+
+        if (!physics.dragMoved) return;
+
+        const now = performance.now();
+        const dt = Math.max((now - physics.lastTime) / 1000, 0.004);
+        const dy = e.clientY - physics.lastY;
+
+        const isMultiline = wheelStage.classList.contains('mode-multiline');
+        const itemStepPx = isMultiline ? 110 : 76;
+        const dItems = -dy / itemStepPx;
+        physics.pos += dItems;
+
+        const instantVel = dItems / dt;
+        physics.dragVel = physics.dragVel * 0.65 + instantVel * 0.35;
+
+        physics.lastY = e.clientY;
+        physics.lastTime = now;
+      });
+
+      function endDrag() {
+        if (!physics.dragging) return;
+        physics.dragging = false;
+        wheelStage.classList.remove('dragging');
+
+        if (physics.dragMoved) {
+          physics.vel = Math.max(-55, Math.min(55, physics.dragVel));
+          if (Math.abs(physics.vel) < 1.2) {
+            physics.snapping = true;
+            physics.targetIndex = Math.round(physics.pos);
+          } else {
+            lockStatus.textContent = 'SPINNING // DECELERATING';
+          }
+        }
+
+        lens.pressed = false;
+        lens.targetSx = 1;
+        lens.targetSy = 1;
+        lens.sx = 0.97;
+        lens.sy = 1.06;
+      }
+
+      wheelStage.addEventListener('pointerup', endDrag);
+      wheelStage.addEventListener('pointercancel', endDrag);
+
+      wheelStage.addEventListener('pointerleave', () => {
+        if (!lens.hasGyro) {
+          lens.targetRx = 0;
+          lens.targetRy = 0;
+          lens.targetGx = 50;
+          lens.targetGy = 20;
+        }
+      });
+
+      wheelStage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        SoundEngine.init();
+        physics.locked = false;
+        physics.snapping = false;
+        liquidLens.classList.remove('locked');
+        lockStatus.textContent = 'SPINNING // DECELERATING';
+        lockStatus.classList.remove('is-locked');
+        btnRemoveSpin.classList.add('hidden');
+
+        physics.vel += Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY) * 0.08, 12);
+        physics.vel = Math.max(-50, Math.min(50, physics.vel));
+      }, { passive: false });
+
+      /* ========================================================================
+         SAFE DEVICE ORIENTATION (GYROSCOPE TILT FOR LIQUID GLASS)
+         ======================================================================== */
+      function handleDeviceOrientation(e) {
+        if (e.beta === null || e.gamma === null) return;
+        lens.hasGyro = true;
+        const clampedGamma = Math.max(-35, Math.min(35, e.gamma));
+        const clampedBeta = Math.max(-35, Math.min(35, e.beta - 45));
+        lens.targetRy = (clampedGamma / 35) * 16;
+        lens.targetRx = (-clampedBeta / 35) * 14;
+        lens.targetGx = 50 + (clampedGamma / 35) * 38;
+        lens.targetGy = 35 + (clampedBeta / 35) * 35;
+      }
+
+      function requestGyroPermission() {
+        try {
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission()
+              .then((res) => {
+                if (res === 'granted') {
+                  window.addEventListener('deviceorientation', handleDeviceOrientation);
+                }
+              })
+              .catch(() => {});
+          } else if (typeof DeviceOrientationEvent !== 'undefined') {
+            window.addEventListener('deviceorientation', handleDeviceOrientation);
+          }
+        } catch (_) {}
+      }
+
+      /* ========================================================================
+         MAIN 60FPS ANIMATION LOOP
+         ======================================================================== */
+      let lastFrame = performance.now();
+
+      function tick(now) {
+        const dt = Math.min((now - lastFrame) / 1000, 0.05);
+        lastFrame = now;
+
+        if (state.currentScreen === 'roulette' && state.items.length > 0) {
+          updatePhysics(dt);
+          renderWheel();
+          updateLiquidLens(dt);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function updatePhysics(dt) {
+        if (!physics.dragging) {
+          if (!physics.snapping && !physics.locked) {
+            physics.pos += physics.vel * dt;
+            const friction = Math.pow(0.24, dt);
+            physics.vel *= friction;
+
+            if (Math.abs(physics.vel) < 1.35) {
+              physics.snapping = true;
+              physics.targetIndex = Math.round(physics.pos);
+            }
+          } else if (physics.snapping) {
+            const diff = physics.targetIndex - physics.pos;
+            const stiffness = 115;
+            const damping = 16;
+            const accel = diff * stiffness - physics.vel * damping;
+            physics.vel += accel * dt;
+            physics.pos += physics.vel * dt;
+
+            if (Math.abs(diff) < 0.002 && Math.abs(physics.vel) < 0.015) {
+              physics.pos = physics.targetIndex;
+              physics.vel = 0;
+              physics.snapping = false;
+              physics.locked = true;
+              onWheelLocked();
+            }
+          }
+        }
+
+        const currentRounded = Math.round(physics.pos);
+        if (currentRounded !== physics.lastTickIndex) {
+          SoundEngine.playTick(Math.abs(physics.vel));
+          physics.lastTickIndex = currentRounded;
+        }
+
+        const targetBlend = physics.locked ? 1 : 0;
+        const blendRate = physics.locked ? 7.5 : 14;
+        physics.lockBlend += (targetBlend - physics.lockBlend) * (1 - Math.exp(-blendRate * dt));
+
+        const len = state.items.length;
+        const idx = wrapIndex(Math.round(physics.pos), len) + 1;
+        const velStr = Math.abs(physics.vel).toFixed(1).padStart(4, '0');
+        const idxStr = String(idx).padStart(2, '0');
+        const lenStr = String(len).padStart(2, '0');
+        wheelTelemetry.textContent = `VEL: ${velStr} // IDX: ${idxStr}/${lenStr}`;
+      }
+
+      function onWheelLocked() {
+        SoundEngine.playLockChime();
+        liquidLens.classList.add('locked');
+        lockStatus.textContent = 'LOCKED // MAGNIFIED FOCUS';
+        lockStatus.classList.add('is-locked');
+        btnSpin.textContent = 'SPIN AGAIN';
+
+        lens.sx = 1.035;
+        lens.sy = 0.945;
+
+        if (state.activeTheme === 'custom' && state.items.length > 2) {
+          btnRemoveSpin.classList.remove('hidden');
+        }
+      }
+
+      function renderWheel() {
+        const len = state.items.length;
+        const baseIndex = Math.round(physics.pos);
+        const isMultiline = wheelStage.classList.contains('mode-multiline');
+
+        // Dynamic cylinder spacing so multi-line podcast titles never collide
+        const radius = isMultiline ? 315 : 255;
+        const angleStep = isMultiline ? 23 : 19.5;
+        const speedBlur = Math.min(Math.abs(physics.vel) * 0.12, 3.2);
+        const lockBlend = physics.lockBlend;
+
+        for (let i = 0; i < VISIBLE_SLOTS; i++) {
+          const slotOffset = i - HALF_SLOTS;
+          const itemIndex = baseIndex + slotOffset;
+          const d = itemIndex - physics.pos;
+          const absD = Math.abs(d);
+          const isCenter = absD < 0.25;
+
+          const el = slotNodes[i];
+          const text = state.items[wrapIndex(itemIndex, len)];
+          if (el.textContent !== text) {
+            el.textContent = text;
+          }
+
+          const angleDeg = -d * angleStep;
+          const angleRad = (angleDeg * Math.PI) / 180;
+          const translateY = -Math.sin(angleRad) * radius;
+          const translateZ = (Math.cos(angleRad) - 1) * radius;
+
+          // Smooth convex optical magnification (~1.08x boost on lock)
+          const centerFocus = Math.max(0, 1 - absD * 1.45);
+          const baseScale = 0.88 + centerFocus * 0.12;
+          const lockedMagBoost = isCenter ? lockBlend * 0.08 : -lockBlend * 0.04;
+          const scale = baseScale + lockedMagBoost;
+
+          // Crisp full white on locked word, dimmed depth-of-field on all other words
+          const baseOpacity = Math.max(0, 1 - Math.pow(absD / (HALF_SLOTS + 0.5), 1.45));
+          const opacity = isCenter
+            ? Math.min(1, baseOpacity + lockBlend * (1 - baseOpacity))
+            : baseOpacity * (1 - lockBlend * 0.62);
+
+          // 0px razor-sharp on locked word, 4.5px-11px Gaussian blur on all non-selected words
+          const freeBlur = Math.max(0, (absD - 0.35) * 1.35) + speedBlur;
+          const lockedOtherBlur = 4.5 + Math.min(absD * 1.35, 6.5);
+          const totalBlur = isCenter
+            ? freeBlur * (1 - lockBlend)
+            : freeBlur * (1 - lockBlend) + lockedOtherBlur * lockBlend;
+
+          el.style.transform = `translate3d(-50%, calc(-50% + ${translateY.toFixed(2)}px), ${translateZ.toFixed(2)}px) rotateX(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          el.style.opacity = opacity.toFixed(3);
+          el.style.filter = totalBlur > 0.08 ? `blur(${totalBlur.toFixed(2)}px)` : 'none';
+          el.classList.toggle('is-selected', physics.locked && isCenter);
+        }
+      }
+
+      function updateLiquidLens(dt) {
+        const lerp = 1 - Math.exp(-12 * dt);
+        lens.rx += (lens.targetRx - lens.rx) * lerp;
+        lens.ry += (lens.targetRy - lens.ry) * lerp;
+        lens.sx += (lens.targetSx - lens.sx) * lerp;
+        lens.sy += (lens.targetSy - lens.sy) * lerp;
+        lens.gx += (lens.targetGx - lens.gx) * lerp;
+        lens.gy += (lens.targetGy - lens.gy) * lerp;
+
+        liquidLens.style.transform = `rotateX(${lens.rx.toFixed(2)}deg) rotateY(${lens.ry.toFixed(2)}deg) scale3d(${lens.sx.toFixed(4)}, ${lens.sy.toFixed(4)}, 1)`;
+        liquidLens.style.setProperty('--gx', `${lens.gx.toFixed(1)}%`);
+        liquidLens.style.setProperty('--gy', `${lens.gy.toFixed(1)}%`);
+      }
+
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
