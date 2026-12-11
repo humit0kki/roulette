@@ -13,15 +13,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & RESET (ZERO BLUR / ZERO BACKDROP-FILTER)
+       1. DESIGN TOKENS & RESET (STRICT ZERO-BLUR / ZERO-VIGNETTE)
        ========================================================================== */
     :root {
       --bg: #09090b;
       --surface: #121216;
       --surface-elevated: #18181b;
       --surface-hover: #222228;
-      --border: #27272a;
-      --border-strong: #3f3f46;
+      --border: #222228;
+      --border-strong: #2e2e36;
       --border-bright: #52525b;
       --text: #f4f4f5;
       --text-pure: #ffffff;
@@ -87,7 +87,7 @@
       visibility: hidden;
       pointer-events: none;
       transform: translateY(10px);
-      transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0.3s;
+      transition: opacity 0.28s var(--ease), transform 0.28s var(--ease), visibility 0.28s;
       z-index: 1;
       overflow: hidden;
     }
@@ -110,6 +110,19 @@
       padding: calc(var(--safe-top) + 20px) max(20px, var(--safe-right)) max(20px, var(--safe-bottom)) max(20px, var(--safe-left));
     }
 
+    .welcome-top-sound {
+      position: absolute;
+      top: max(14px, var(--safe-top));
+      right: max(18px, var(--safe-right));
+      z-index: 20;
+    }
+
+    @media (min-width: 768px) {
+      .welcome-top-sound {
+        right: max(68px, var(--safe-right));
+      }
+    }
+
     .orbital-stage {
       position: absolute;
       inset: 0;
@@ -123,7 +136,7 @@
     .orbit-ring {
       position: absolute;
       border-radius: 50%;
-      border: 1px solid #232329;
+      border: 1px solid #222228;
     }
 
     .orbit-ring.r1 {
@@ -214,20 +227,22 @@
       gap: 10px;
       padding: 16px 46px;
       border-radius: 999px;
-      background: var(--text-pure);
+      background: var(--accent);
       color: var(--accent-text);
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      border: 1px solid var(--text-pure);
-      transition: transform 0.22s var(--spring), background-color 0.2s ease;
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 0 4px rgba(244, 244, 245, 0.12);
+      transition: transform 0.22s var(--spring), background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .start-pill-btn:hover {
       transform: translateY(-2px) scale(1.03);
-      background: #e4e4e7;
+      background: #ffffff;
+      box-shadow: 0 0 0 6px rgba(244, 244, 245, 0.18);
     }
 
     .start-pill-btn:active {
@@ -235,7 +250,7 @@
     }
 
     /* ==========================================================================
-       4. RAZOR-SHARP SOLID TOP BARS, BUTTONS & LEVEL SELECTOR
+       4. SOLID OPAQUE TOP BARS, CRISP BUTTONS & LEVEL SELECTOR
        ========================================================================== */
     .hub-header,
     .top-bar,
@@ -248,20 +263,16 @@
       justify-content: space-between;
       gap: 8px;
       width: 100%;
-      padding-top: calc(var(--safe-top) + 16px);
-      padding-bottom: 12px;
-      padding-left: max(16px, var(--safe-left));
-      padding-right: max(16px, var(--safe-right));
+      padding: max(12px, var(--safe-top)) max(14px, var(--safe-right)) 12px max(14px, var(--safe-left));
       background-color: #09090b;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #222228;
     }
 
     @media (min-width: 768px) {
       .hub-header,
       .top-bar,
       .debate-top-bar {
-        padding-left: max(24px, var(--safe-left));
-        padding-right: max(24px, var(--safe-right));
+        padding: max(12px, var(--safe-top)) max(68px, var(--safe-right)) 12px max(68px, var(--safe-left));
       }
     }
 
@@ -272,7 +283,7 @@
       min-width: 0;
     }
 
-    .btn {
+    .glass-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -281,7 +292,7 @@
       padding: 8px 14px;
       border-radius: 999px;
       background-color: #18181b;
-      border: 1px solid #3f3f46;
+      border: 1px solid #2e2e36;
       color: #f4f4f5;
       font-family: var(--font-mono);
       font-size: 11px;
@@ -292,29 +303,29 @@
       transition: transform 0.18s var(--spring), background-color 0.18s ease, border-color 0.18s ease;
     }
 
-    .btn:hover {
+    .glass-btn:hover {
       background-color: #27272a;
-      border-color: #71717a;
+      border-color: #52525b;
       transform: translateY(-1px);
     }
 
-    .btn:active {
+    .glass-btn:active {
       transform: scale(0.95);
     }
 
-    .btn.primary {
-      background-color: #ffffff;
+    .glass-btn.primary {
+      background-color: #f4f4f5;
       color: #09090b;
-      border-color: #ffffff;
+      border-color: #f4f4f5;
       font-weight: 700;
     }
 
-    .btn.primary:hover {
-      background-color: #e4e4e7;
-      border-color: #e4e4e7;
+    .glass-btn.primary:hover {
+      background-color: #ffffff;
+      border-color: #ffffff;
     }
 
-    .btn.icon-only {
+    .glass-btn.icon-only {
       width: 36px;
       height: 36px;
       padding: 0;
@@ -327,7 +338,7 @@
       padding: 3px;
       border-radius: 999px;
       background-color: #18181b;
-      border: 1px solid #3f3f46;
+      border: 1px solid #2e2e36;
     }
 
     .level-pill {
@@ -344,32 +355,23 @@
     }
 
     .level-pill:hover {
-      color: #ffffff;
+      color: #f4f4f5;
     }
 
     .level-pill.active {
-      background-color: #ffffff;
+      background-color: #f4f4f5;
       color: #09090b;
       font-weight: 700;
     }
 
     @media (max-width: 520px) {
-      .hub-header,
-      .top-bar,
-      .debate-top-bar {
-        padding-top: calc(var(--safe-top) + 12px);
-        padding-bottom: 10px;
-        padding-left: max(12px, var(--safe-left));
-        padding-right: max(12px, var(--safe-right));
-        gap: 6px;
-      }
       .top-bar-group { gap: 5px; }
-      .btn {
+      .glass-btn {
         min-height: 32px;
         padding: 6px 10px;
         font-size: 9.5px;
       }
-      .btn.icon-only {
+      .glass-btn.icon-only {
         width: 32px;
         height: 32px;
         font-size: 13px;
@@ -452,7 +454,7 @@
       padding: 20px 22px;
       border-radius: 20px;
       background-color: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       text-align: left;
       transition: transform 0.22s var(--spring), background-color 0.18s ease, border-color 0.18s ease;
     }
@@ -554,7 +556,7 @@
       text-transform: uppercase;
       color: var(--text-muted);
       background-color: #18181b;
-      border: 1px solid #27272a;
+      border: 1px solid #2e2e36;
       transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
 
@@ -564,9 +566,9 @@
     }
 
     .domain-chip.active {
-      background-color: #ffffff;
+      background-color: #f4f4f5;
       color: #09090b;
-      border-color: #ffffff;
+      border-color: #f4f4f5;
       font-weight: 700;
     }
 
@@ -610,8 +612,12 @@
     }
 
     .ai-sync-badge.syncing {
-      color: var(--text);
+      color: var(--gold);
       animation: pulseSync 1.1s ease-in-out infinite;
+    }
+
+    .ai-sync-badge.local {
+      color: var(--text-muted);
     }
 
     @keyframes pulseSync {
@@ -644,7 +650,7 @@
       height: 84px;
       border-radius: 22px;
       background-color: #141418;
-      border: 1.5px solid #52525b;
+      border: 1.5px solid #3f3f46;
       pointer-events: none;
       transition: transform 0.2s var(--spring), border-color 0.2s ease, background-color 0.2s ease;
     }
@@ -680,14 +686,12 @@
       padding: 0 22px;
       will-change: transform, opacity;
       pointer-events: none;
-      filter: none;
     }
 
     .wheel-item.selected {
       color: #ffffff;
       font-weight: 700;
       opacity: 1 !important;
-      filter: none !important;
     }
 
     .wheel-controls {
@@ -715,9 +719,9 @@
       min-height: 44px;
       padding: 12px 36px;
       border-radius: 999px;
-      background-color: #ffffff;
+      background-color: #f4f4f5;
       color: #09090b;
-      border: 1px solid #ffffff;
+      border: 1px solid #f4f4f5;
       font-family: var(--font-mono);
       font-size: 12.5px;
       font-weight: 700;
@@ -727,7 +731,7 @@
     }
 
     .spin-main-btn:hover {
-      background-color: #e4e4e7;
+      background-color: #ffffff;
       transform: translateY(-1.5px);
     }
 
@@ -743,7 +747,7 @@
       padding: 7px 14px;
       border-radius: 999px;
       background-color: #18181b;
-      border: 1px solid #3f3f46;
+      border: 1px solid #2e2e36;
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 600;
@@ -801,16 +805,16 @@
       overflow: hidden;
     }
 
-    /* Tier 1: Top Full-Width Motion (36% Height) */
+    /* Tier 1: Top Full-Width Motion (~35% Height) */
     .motion-tier-top {
       position: relative;
-      flex: 0 0 36%;
+      flex: 0 0 35%;
       min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(8px, 1.4vh, 14px) max(18px, var(--safe-right)) clamp(8px, 1.4vh, 14px) max(18px, var(--safe-left));
+      padding: clamp(8px, 1.3vh, 14px) max(18px, var(--safe-right)) clamp(8px, 1.3vh, 14px) max(18px, var(--safe-left));
       background-color: #0e0e12;
       border-bottom: 1px solid var(--border-strong);
       text-align: center;
@@ -838,7 +842,7 @@
       padding: 5px 11px;
       border-radius: 999px;
       background-color: #18181b;
-      border: 1px solid #3f3f46;
+      border: 1px solid #2e2e36;
     }
 
     .timer-cluster {
@@ -848,7 +852,7 @@
       padding: 3px 8px;
       border-radius: 999px;
       background-color: #18181b;
-      border: 1px solid #3f3f46;
+      border: 1px solid #2e2e36;
     }
 
     .timer-display {
@@ -884,7 +888,7 @@
 
     .timer-mini-btn:hover { background-color: #3f3f46; }
     .timer-mini-btn:active { transform: scale(0.94); }
-    .timer-mini-btn.active { background-color: #ffffff; color: #09090b; }
+    .timer-mini-btn.active { background-color: #f4f4f5; color: #09090b; }
 
     .motion-hero-wrap {
       flex: 1 1 auto;
@@ -916,10 +920,10 @@
       flex-shrink: 0;
     }
 
-    /* Tier 2 & 3: Bottom 50/50 Split Teams (64% Height) */
+    /* Tier 2 & 3: Bottom 50/50 Split Teams (~65% Height) */
     .teams-tier-bottom {
       position: relative;
-      flex: 1 1 64%;
+      flex: 1 1 65%;
       min-height: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -933,7 +937,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(10px, 1.8vh, 18px) 12px max(calc(var(--safe-bottom) + 10px), clamp(10px, 1.8vh, 18px));
+      padding: clamp(10px, 1.6vh, 18px) 12px max(calc(var(--safe-bottom) + 10px), clamp(10px, 1.6vh, 18px));
       min-height: 0;
       transition: background-color 0.35s var(--ease), color 0.25s ease, box-shadow 0.3s ease;
       overflow: hidden;
@@ -1158,7 +1162,7 @@
     .overlay-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.78);
+      background-color: rgba(0, 0, 0, 0.8);
       z-index: 300;
       display: flex;
       align-items: flex-end;
@@ -1166,7 +1170,7 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.25s var(--ease), visibility 0.25s;
+      transition: opacity 0.24s var(--ease), visibility 0.24s;
     }
 
     .overlay-backdrop.center {
@@ -1246,7 +1250,7 @@
     .ai-enrich-badge.loading {
       background-color: #1c1c22;
       border-color: #3f3f46;
-      color: var(--text);
+      color: var(--gold);
       animation: pulseSync 1.1s ease-in-out infinite;
     }
 
@@ -1375,7 +1379,7 @@
       padding: 4px;
       border-radius: 999px;
       background-color: #18181b;
-      border: 1px solid #3f3f46;
+      border: 1px solid #2e2e36;
       margin-bottom: 14px;
     }
 
@@ -1390,7 +1394,7 @@
     }
 
     .quick-tab-btn.active {
-      background-color: #ffffff;
+      background-color: #f4f4f5;
       color: #09090b;
     }
   </style>
@@ -1401,6 +1405,9 @@
        SCREEN 1: WELCOME PAGE (100% ENGLISH)
        ======================================================================== -->
   <section id="screen-welcome" class="screen active">
+    <div class="welcome-top-sound">
+      <button class="glass-btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
+    </div>
     <div class="orbital-stage" aria-hidden="true">
       <div class="orbit-ring r1"><span class="orbit-dot"></span></div>
       <div class="orbit-ring r2"><span class="orbit-dot"></span></div>
@@ -1409,19 +1416,19 @@
     <div class="welcome-center">
       <div class="studio-kicker">LANGUAGE &amp; CRITICAL THINKING STUDIO</div>
       <h1 class="welcome-title">Roulette!</h1>
-      <p class="welcome-sub">Spontaneous prompts for essays, public speaking, proverbs, and live split-screen classroom debates.</p>
+      <p class="welcome-sub">Spontaneous prompts for essays, public speaking, everyday vocabulary, proverbs, and live split-screen classroom debates.</p>
       <button id="btn-start" class="start-pill-btn">[ START ]</button>
     </div>
   </section>
 
   <!-- ========================================================================
-       SCREEN 2: MAIN CATEGORY HUB (100% ENGLISH GLOBAL UI)
+       SCREEN 2: MAIN CATEGORY HUB (100% ENGLISH)
        ======================================================================== -->
   <section id="screen-categories" class="screen">
     <header class="hub-header">
-      <button id="btn-back-welcome" class="btn">[ ← HOME ]</button>
+      <button id="btn-back-welcome" class="glass-btn">[ ← HOME ]</button>
       <span class="hub-header-title">SELECT STUDIO</span>
-      <button class="btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
+      <button class="glass-btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
     </header>
     <div class="hub-scroll">
       <div class="hub-container">
@@ -1446,7 +1453,7 @@
             <span class="hub-num">02</span>
             <div>
               <div class="hub-card-title">ENGLISH</div>
-              <div class="hub-card-desc">Real-Life Issues, Random Word &amp; Debate Arena</div>
+              <div class="hub-card-desc">Real-Life Issues, Everyday Words &amp; Debate Arena</div>
             </div>
           </div>
           <span class="hub-arrow">→</span>
@@ -1457,7 +1464,7 @@
             <span class="hub-num">03</span>
             <div>
               <div class="hub-card-title">TURN PICKER</div>
-              <div class="hub-card-desc">Number Roulette &amp; Custom Name / Team Picker</div>
+              <div class="hub-card-desc">Number Range &amp; Custom Name Roulette</div>
             </div>
           </div>
           <span class="hub-arrow">→</span>
@@ -1472,7 +1479,7 @@
   <section id="screen-subtopics" class="screen">
     <header class="hub-header">
       <div class="top-bar-group">
-        <button id="btn-back-categories" class="btn">[ ← BACK ]</button>
+        <button id="btn-back-categories" class="glass-btn">[ ← BACK ]</button>
         <div id="subtopic-top-level-bar" class="level-bar">
           <button class="level-pill" data-level="spm">SPM</button>
           <button class="level-pill" data-level="university">UNIVERSITY</button>
@@ -1480,8 +1487,8 @@
         </div>
       </div>
       <div class="top-bar-group">
-        <button id="btn-subtopic-turn" class="btn btn-open-turn">🎲 TURN PICKER</button>
-        <button class="btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-subtopic-turn" class="glass-btn btn-open-turn">🎲 TURN PICKER</button>
+        <button class="glass-btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
       </div>
     </header>
     <div class="hub-scroll">
@@ -1497,7 +1504,7 @@
             <button class="level-pill" data-level="university">UNIVERSITY</button>
             <button class="level-pill" data-level="general">GENERAL</button>
           </div>
-          <span id="tier-caption" class="tier-caption">Secondary School Curriculum (SPM / KSSM)</span>
+          <span id="tier-caption" class="tier-caption">Secondary School Level (SPM / KSSM)</span>
         </div>
 
         <div id="subtopic-cards-list" class="hub-container"></div>
@@ -1511,7 +1518,7 @@
   <section id="screen-wheel" class="screen">
     <header class="top-bar">
       <div class="top-bar-group">
-        <button id="btn-back-subtopics" class="btn">[ ← BACK ]</button>
+        <button id="btn-back-subtopics" class="glass-btn">[ ← BACK ]</button>
         <div id="wheel-level-bar" class="level-bar">
           <button class="level-pill" data-level="spm">SPM</button>
           <button class="level-pill" data-level="university">UNIVERSITY</button>
@@ -1519,8 +1526,8 @@
         </div>
       </div>
       <div class="top-bar-group">
-        <button id="btn-wheel-turn" class="btn btn-open-turn">🎲 TURN PICKER</button>
-        <button class="btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-wheel-turn" class="glass-btn btn-open-turn">🎲 TURN PICKER</button>
+        <button class="glass-btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
       </div>
     </header>
 
@@ -1531,8 +1538,8 @@
     <div class="wheel-meta-header">
       <div id="wheel-cat-label" class="wheel-cat-label">REAL-LIFE ISSUES • ALL • SPM</div>
       <div class="wheel-status-row">
-        <span id="wheel-idx-label">IDX 001 / 036</span>
-        <span id="ai-sync-badge" class="ai-sync-badge">● AI READY</span>
+        <span id="wheel-idx-label">IDX 001 / 048</span>
+        <span id="ai-sync-badge" class="ai-sync-badge">● LOCAL BANK</span>
       </div>
     </div>
 
@@ -1552,7 +1559,7 @@
   <section id="screen-debate" class="screen">
     <header class="debate-top-bar">
       <div class="top-bar-group">
-        <button id="btn-debate-to-wheel" class="btn">[ ← WHEEL ]</button>
+        <button id="btn-debate-to-wheel" class="glass-btn">[ 🎡 WHEEL ]</button>
         <div id="debate-level-bar" class="level-bar">
           <button class="level-pill" data-level="spm">SPM</button>
           <button class="level-pill" data-level="university">UNIVERSITY</button>
@@ -1560,13 +1567,13 @@
         </div>
       </div>
       <div class="top-bar-group">
-        <button id="btn-debate-turn" class="btn btn-open-turn">🎲 TURN PICKER</button>
-        <button class="btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-debate-turn" class="glass-btn btn-open-turn">🎲 TURN PICKER</button>
+        <button class="glass-btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
       </div>
     </header>
 
     <div class="debate-three-tier">
-      <!-- TIER 1: TOP FULL-WIDTH MOTION (36%) -->
+      <!-- TIER 1: TOP FULL-WIDTH MOTION (~35%) -->
       <div class="motion-tier-top">
         <div class="motion-meta-row">
           <span id="debate-meta-tag" class="motion-domain-tag">DEBATE • SPM</span>
@@ -1585,12 +1592,12 @@
         </div>
 
         <div class="motion-actions">
-          <button id="btn-debate-guide" class="btn primary">💡 POINTS &amp; HOOK</button>
-          <button id="btn-debate-next" class="btn">[ ↻ NEW MOTION ]</button>
+          <button id="btn-debate-guide" class="glass-btn primary">💡 POINTS &amp; HOOK</button>
+          <button id="btn-debate-next" class="glass-btn">[ ↻ NEW MOTION ]</button>
         </div>
       </div>
 
-      <!-- TIER 2 & 3: BOTTOM 50/50 SPLIT TEAMS (64%) -->
+      <!-- TIER 2 & 3: BOTTOM 50/50 SPLIT TEAMS (~65%) -->
       <div class="teams-tier-bottom">
         <button id="btn-swap-teams" class="floating-swap-btn">[ ⇄ SWAP ]</button>
 
@@ -1658,15 +1665,15 @@
   </section>
 
   <!-- ========================================================================
-       DRAWER 1: GUIDE & IDEAS / POINTS & HOOK DRAWER
+       DRAWER 1: AUTOMATIC AI GUIDE & IDEAS / POINTS & HOOK DRAWER
        ======================================================================== -->
   <div id="modal-guide" class="overlay-backdrop">
     <div class="drawer-sheet">
       <div class="drawer-header">
         <span id="guide-drawer-title" class="drawer-title">GUIDE &amp; IDEAS</span>
         <div class="drawer-header-actions">
-          <button id="btn-guide-fresh" class="btn">[ ↻ FRESH ANGLE ]</button>
-          <button id="btn-close-guide" class="btn">[ ✕ ]</button>
+          <button id="btn-guide-fresh" class="glass-btn">[ ↻ NEW ANGLE ]</button>
+          <button id="btn-close-guide" class="glass-btn">[ ✕ ]</button>
         </div>
       </div>
 
@@ -1683,7 +1690,7 @@
     <div class="drawer-sheet">
       <div class="drawer-header">
         <span id="edit-modal-title" class="drawer-title">EDIT TURN PICKER</span>
-        <button id="btn-close-edit" class="btn">[ ✕ ]</button>
+        <button id="btn-close-edit" class="glass-btn">[ ✕ ]</button>
       </div>
       <div id="edit-number-fields">
         <div class="range-row">
@@ -1703,7 +1710,7 @@
           <textarea id="input-custom-list" class="modal-textarea" placeholder="Team Alpha&#10;Team Beta&#10;Team Gamma&#10;Team Delta"></textarea>
         </div>
       </div>
-      <button id="btn-save-edit" class="btn primary" style="width:100%; min-height:42px;">[ APPLY TO WHEEL ]</button>
+      <button id="btn-save-edit" class="glass-btn primary" style="width:100%; min-height:42px;">[ APPLY TO WHEEL ]</button>
     </div>
   </div>
 
@@ -1714,7 +1721,7 @@
     <div class="drawer-sheet">
       <div class="drawer-header">
         <span id="quick-turn-title" class="drawer-title">🎲 QUICK TURN PICKER</span>
-        <button id="btn-close-quick" class="btn">[ ✕ ]</button>
+        <button id="btn-close-quick" class="glass-btn">[ ✕ ]</button>
       </div>
 
       <div class="quick-tabs">
@@ -1747,12 +1754,12 @@
           <span>REMOVE AFTER SPIN</span>
           <span class="toggle-dot"></span>
         </button>
-        <button id="btn-quick-reset-pool" class="btn" style="display:none;">[ ↻ RESET ]</button>
+        <button id="btn-quick-reset-pool" class="glass-btn" style="display:none;">[ ↻ RESET ]</button>
       </div>
 
       <div id="quick-result-box" class="quick-giliran-result">Tap SPIN to pick</div>
 
-      <button id="btn-quick-spin" class="btn primary" style="width:100%; min-height:44px;">[ 🎲 SPIN ]</button>
+      <button id="btn-quick-spin" class="glass-btn primary" style="width:100%; min-height:44px;">[ 🎲 SPIN ]</button>
     </div>
   </div>
 
@@ -1832,7 +1839,7 @@
     })();
 
     /* ==========================================================================
-       2. STRICTLY SEPARATED 540-ITEM BUILT-IN CURRICULUM DATABASE
+       2. BUILT-IN STARTER CURRICULUM DATABASE (RICH OFFLINE + 50-TOPIC AI EXPANSION)
        Levels: 'spm' | 'university' | 'general'
        Domains: 'economy' | 'education' | 'student' | 'everyday' | 'pop' | 'society'
        ========================================================================== */
@@ -1868,7 +1875,7 @@
     }
 
     const BUILTIN_BANKS = {
-      /* ---------------- EN: REAL-LIFE ISSUES (6 domains × 3 levels × 6 = 108) ---------------- */
+      /* ---------------- EN: REAL-LIFE ISSUES (6 domains × 3 levels × 8 = 144) ---------------- */
       en_isu: expandBank({
         economy: {
           spm: [
@@ -1877,7 +1884,9 @@
             'Smart consumer habits to handle rising prices of everyday essentials',
             'Why supporting locally made Malaysian brands strengthens our national economy',
             'The risks of impulse online shopping during monthly flash sales',
-            'How saving a small weekly allowance builds lifelong financial discipline'
+            'How saving a small weekly allowance builds lifelong financial discipline',
+            'Understanding the difference between needs and wants as a teenager',
+            'How part-time holiday jobs teach students the real value of money'
           ],
           university: [
             'The rise of the gig economy: Empowerment or precarious work for fresh graduates?',
@@ -1885,7 +1894,9 @@
             'Digital transformation of Malaysian SMEs in an increasingly competitive ASEAN market',
             'Evaluating targeted subsidies versus blanket subsidies for long-term fiscal health',
             'Brain drain among high-skilled graduates and strategies to retain local talent',
-            'How automation and AI are reshaping entry-level white-collar careers'
+            'How automation and AI are reshaping entry-level white-collar careers',
+            'Housing affordability crisis for young professionals in major metropolitan areas',
+            'The role of green finance and ESG standards in attracting foreign investment'
           ],
           general: [
             'Why saving your first RM10,000 in your twenties feels harder than ever',
@@ -1893,7 +1904,9 @@
             'Buy-Now-Pay-Later apps: Helpful budgeting tool or a silent debt trap?',
             'A stable corporate job you dislike vs a risky passion career with uncertain pay',
             'Are cashless e-wallets making it too easy to overspend without noticing?',
-            'What financial habit do you wish you had learned five years earlier?'
+            'What financial habit do you wish you had learned five years earlier?',
+            'Does splitting bills equally with friends ever feel unfair?',
+            'Why subscription services quietly drain more of our budget than we realize'
           ]
         },
         education: {
@@ -1903,7 +1916,9 @@
             'Why mastering both English and Bahasa Melayu opens wider global opportunities',
             'Creative ways to revive a genuine reading culture among Malaysian teenagers',
             'The role of hands-on science experiments in making STEM subjects exciting',
-            'How peer tutoring helps both struggling and high-achieving students grow'
+            'How peer tutoring helps both struggling and high-achieving students grow',
+            'Why school libraries still matter in the era of smartphones and search engines',
+            'How field trips and outdoor learning make classroom lessons memorable'
           ],
           university: [
             'Generative AI in higher education: Rethinking assessment in an era of instant answers',
@@ -1911,7 +1926,9 @@
             'Elevating TVET as a premier pathway for high-tech industrial growth',
             'Closing the urban-rural digital and educational equity gap in Malaysia',
             'Should universities prioritize interdisciplinary degrees over rigid single-major tracks?',
-            'The real value of academic research when practical industry experience moves faster'
+            'The real value of academic research when practical industry experience moves faster',
+            'How international student exchange programs strengthen global competence',
+            'Evaluating online micro-credentials against traditional four-year university degrees'
           ],
           general: [
             'Practical life skills every high school should teach before graduation day',
@@ -1919,7 +1936,9 @@
             'Why do we forget most textbook formulas the week after final exams end?',
             'Should school mornings start later so teenagers actually get enough sleep?',
             'What makes a teacher unforgettable long after you leave their classroom?',
-            'Is learning a third language easier through travel and media than formal classes?'
+            'Is learning a third language easier through travel and media than formal classes?',
+            'Do standardized tests measure real intelligence or just memory under pressure?',
+            'What is one subject you hated in school that you actually appreciate now?'
           ]
         },
         student: {
@@ -1929,7 +1948,9 @@
             'The power of positive peer circles in shaping student character and discipline',
             'Building a realistic daily study routine without sacrificing rest and hobbies',
             'Why asking questions in class is a sign of strength rather than weakness',
-            'Balancing family expectations with personal career dreams after secondary school'
+            'Balancing family expectations with personal career dreams after secondary school',
+            'How joining sports or debate clubs boosts self-confidence in shy students',
+            'Simple strategies to beat procrastination when preparing for major exams'
           ],
           university: [
             'Navigating imposter syndrome among high-achieving university students',
@@ -1937,7 +1958,9 @@
             'How hyper-competitive grading cultures affect student mental health and collaboration',
             'Expanding accessible, stigma-free mental health counseling on university campuses',
             'Managing hostel life, independence, and student finances away from home',
-            'Why networking and internships matter as much as lecture notes in university'
+            'Why networking and internships matter as much as lecture notes in university',
+            'Dealing with academic burnout during final-year thesis and research deadlines',
+            'How student-led organizations prepare graduates for real-world workplace politics'
           ],
           general: [
             'Study sessions at aesthetic cafes: Genuine productivity or expensive procrastination?',
@@ -1945,7 +1968,9 @@
             'Color-coded handwritten notes vs minimalist digital notes: Which actually works?',
             'Surviving 8 AM lectures after pulling an all-nighter on group assignments',
             'How to deal with freeloaders in group projects without losing your cool',
-            'Does listening to lo-fi music while studying actually improve focus?'
+            'Does listening to lo-fi music while studying actually improve focus?',
+            'Why group chats for assignments always go silent right before the deadline',
+            'Is taking a nap after class helpful or does it ruin your entire sleep schedule?'
           ]
         },
         everyday: {
@@ -1955,7 +1980,9 @@
             'Practicing balanced nutrition and active exercise in a fast-food world',
             'Protecting personal privacy and staying safe from online scams',
             'The importance of drinking enough water and getting proper sleep on school nights',
-            'How helping with household chores prepares teenagers for independent living'
+            'How helping with household chores prepares teenagers for independent living',
+            'Why eating meals together as a family strengthens communication at home',
+            'Simple ways to save electricity and water in our daily home routine'
           ],
           university: [
             'Urban traffic congestion and the urgent need for reliable first-and-last-mile transit',
@@ -1963,7 +1990,9 @@
             'Designing walkable, climate-resilient cities that prioritize people over private cars',
             'Microplastic pollution and its silent threat to food safety and public health',
             'How extreme tropical heatwaves are changing daily urban routines and energy use',
-            'The psychology of convenience culture and its hidden environmental footprint'
+            'The psychology of convenience culture and its hidden environmental footprint',
+            'Preventive public healthcare versus rising lifestyle diseases among young adults',
+            'Balancing high-density urban housing with access to public parks and green spaces'
           ],
           general: [
             'Why making close friends as an adult feels way harder than it was in school',
@@ -1971,7 +2000,9 @@
             'Would you survive a 48-hour weekend completely offline without your smartphone?',
             'Daily RM15 specialty coffee vs homemade brew: Small joy or budget leak?',
             'Why do Malaysians happily queue two hours for a viral food stall?',
-            'Early bird vs night owl: Does waking up at 5 AM really make you more successful?'
+            'Early bird vs night owl: Does waking up at 5 AM really make you more successful?',
+            'Why deciding what to eat for dinner is the hardest daily decision',
+            'Does organizing your room actually clear your mind or is it just procrastination?'
           ]
         },
         pop: {
@@ -1981,7 +2012,9 @@
             'Keeping traditional arts and local heritage alive in the age of global streaming',
             'Developing critical media literacy before sharing viral posts online',
             'How competitive gaming and esports teach strategy and teamwork when balanced',
-            'Why authentic local storytelling matters in Malaysian films and animation'
+            'Why authentic local storytelling matters in Malaysian films and animation',
+            'The impact of celebrity endorsements on teenage fashion and lifestyle choices',
+            'How music and podcasts help teenagers unwind after a long day at school'
           ],
           university: [
             'Algorithmic echo chambers and the polarization of modern pop-culture discourse',
@@ -1989,7 +2022,9 @@
             'How short-form content algorithms are reshaping attention spans and deep reading',
             'The global potential of Malaysian animation, film, and indie creative industries',
             'AI-generated music and art: Democratizing creativity or threatening human artists?',
-            'Parasocial relationships between fans and online creators in the digital economy'
+            'Parasocial relationships between fans and online creators in the digital economy',
+            'How global streaming platforms influence local cultural representation and language',
+            'The commercialization of nostalgia in modern cinema and gaming remakes'
           ],
           general: [
             'Has binge-watching ruined the excitement of waiting week-to-week for a great series?',
@@ -1997,7 +2032,9 @@
             'Are 90s and 2000s playlists genuinely better, or is it just pure nostalgia?',
             'Spending a month’s savings on concert tickets: Priceless memory or overhyped?',
             'Do movie trailers today reveal way too much of the plot before you watch?',
-            'Which fictional world from a book or film would you actually want to live in?'
+            'Which fictional world from a book or film would you actually want to live in?',
+            'Why do we rewatch the same comfort shows instead of starting something new?',
+            'Has smartphone filming at concerts ruined the experience of living in the moment?'
           ]
         },
         society: {
@@ -2007,7 +2044,9 @@
             'Respecting and caring for senior citizens in fast-paced modern families',
             'Stopping school bullying and cyberbullying through collective student action',
             'How celebrating each other’s festivals deepens unity among young Malaysians',
-            'The importance of polite civic manners in public parks and transport'
+            'The importance of polite civic manners in public parks and transport',
+            'How community gotong-royong builds pride in our shared environment',
+            'Why kindness to stray animals reflects the compassion of a society'
           ],
           university: [
             'Preparing healthcare and urban infrastructure for Malaysia’s aging population',
@@ -2015,7 +2054,9 @@
             'Addressing unequal access to mental healthcare between urban and rural communities',
             'The vital role of NGOs and civic tech in empowering underserved communities',
             'Balancing rapid urban redevelopment with preserving historic neighborhoods',
-            'Youth civic engagement: Moving from online activism to tangible community impact'
+            'Youth civic engagement: Moving from online activism to tangible community impact',
+            'Digital inclusion for senior citizens as essential public services move online',
+            'How inclusive urban design improves independence for persons with disabilities'
           ],
           general: [
             'Why hustle culture makes people feel guilty whenever they take a break',
@@ -2023,12 +2064,14 @@
             'Grand traditional weddings vs intimate minimalist ceremonies: Which makes more sense?',
             'Why society judges people so quickly based on one out-of-context online clip',
             'Is politeness becoming rarer in everyday interactions with strangers?',
-            'What small act of kindness from a stranger has stayed in your memory?'
+            'What small act of kindness from a stranger has stayed in your memory?',
+            'Why people hesitate to ask for help even when they are clearly struggling',
+            'Are we more connected than ever or quietly lonelier than past generations?'
           ]
         }
       }),
 
-      /* ---------------- EN: DEBATE ARENA (6 domains × 3 levels × 6 = 108) ---------------- */
+      /* ---------------- EN: DEBATE ARENA (6 domains × 3 levels × 8 = 144) ---------------- */
       en_debate: expandBank({
         economy: {
           spm: [
@@ -2037,7 +2080,9 @@
             'Governments should impose higher taxes on fast food and sugary beverages.',
             'Buying locally made products is a civic duty for every citizen.',
             'Pocket money for teenagers should be earned through chores rather than given freely.',
-            'Cashless payment systems should replace physical cash in all school canteens.'
+            'Cashless payment systems should replace physical cash in all school canteens.',
+            'Part-time weekend jobs should be encouraged for secondary school students.',
+            'Advertisements targeting teenagers on social media should be strictly regulated.'
           ],
           university: [
             'The gig economy harms long-term career mobility more than it helps young graduates.',
@@ -2045,7 +2090,9 @@
             'AI and automation will create more high-value careers than the jobs they displace.',
             'Blanket subsidies should be abolished in favor of targeted cash transfers.',
             'Corporate tax incentives should only be granted to companies meeting strict green targets.',
-            'Cryptocurrencies pose greater risks to retail investors than benefits to financial inclusion.'
+            'Cryptocurrencies pose greater risks to retail investors than benefits to financial inclusion.',
+            'Governments should cap short-term rental platforms to protect local housing affordability.',
+            'A wealth tax on ultra-high-net-worth individuals is necessary to fund public infrastructure.'
           ],
           general: [
             'Going 100% cashless leaves older generations and small hawkers behind.',
@@ -2053,7 +2100,9 @@
             'Working abroad for higher pay does not make someone less loyal to their country.',
             'Influencer marketing misleads consumers more than it informs them.',
             'Tipping culture should never be normalized in Malaysian restaurants.',
-            'Money can buy happiness once basic living security is met.'
+            'Money can buy happiness once basic living security is met.',
+            'A side hustle is now a necessity rather than an optional luxury.',
+            'Luxury goods are a poor measure of personal success.'
           ]
         },
         education: {
@@ -2063,7 +2112,9 @@
             'Science and Mathematics in secondary schools should be taught fully in English.',
             'School uniforms remain essential for promoting equality among students.',
             'Coding and digital design should be mandatory for all secondary school students.',
-            'Printed textbooks should be completely replaced by digital tablets in schools.'
+            'Printed textbooks should be completely replaced by digital tablets in schools.',
+            'Public speaking should be a graded core component in every secondary school.',
+            'Schools should dedicate one full afternoon a week to practical life skills.'
           ],
           university: [
             'Continuous coursework assessment is fairer than high-stakes standardized final exams.',
@@ -2071,7 +2122,9 @@
             'Undergraduate degrees should be shortened to prioritize paid industry apprenticeships.',
             'Universal free higher education is financially unsustainable for developing economies.',
             'Public universities should prioritize local research impact over international ranking metrics.',
-            'Liberal arts and humanities remain just as vital as STEM in an AI-driven economy.'
+            'Liberal arts and humanities remain just as vital as STEM in an AI-driven economy.',
+            'Mandatory third-language proficiency should be required for all university graduates.',
+            'Online degrees deserve equal recognition from employers as on-campus degrees.'
           ],
           general: [
             'A university degree is no longer the primary ticket to career success.',
@@ -2079,7 +2132,9 @@
             'Group assignments teach patience with people more than actual subject mastery.',
             'Emotional intelligence and communication matter more than straight-A transcripts.',
             'Grades should be replaced with detailed written feedback for creative subjects.',
-            'Learning from failure teaches more than following a step-by-step syllabus.'
+            'Learning from failure teaches more than following a step-by-step syllabus.',
+            'Schools spend too much time on memorization and too little on critical thinking.',
+            'Self-taught skills often beat formal certificates in modern workplaces.'
           ]
         },
         student: {
@@ -2089,7 +2144,9 @@
             'Paid private tuition widens inequality between wealthy and lower-income students.',
             'Parents should enforce strict daily screen-time limits for teenagers.',
             'Student prefects should be elected by students rather than appointed by teachers.',
-            'Single-sex schools offer a better learning environment than co-educational schools.'
+            'Single-sex schools offer a better learning environment than co-educational schools.',
+            'Schools should ban energy drinks and sugary snacks inside school grounds.',
+            'Every student should learn basic first aid before graduating high school.'
           ],
           university: [
             'University graduates should take a structured gap year before entering full-time work.',
@@ -2097,7 +2154,9 @@
             'Compulsory physical lecture attendance is obsolete when recorded lectures exist.',
             'Students who work part-time during university gain a stronger edge than full-time scholars.',
             'Student unions should hold formal voting power on university administrative boards.',
-            'Competitive scholarship quotas should weigh socioeconomic background more than raw grades.'
+            'Competitive scholarship quotas should weigh socioeconomic background more than raw grades.',
+            'Universities should make mental health literacy a compulsory first-year module.',
+            'Internships should always be legally required to pay at least a living allowance.'
           ],
           general: [
             'Studying solo is far more effective than group study sessions.',
@@ -2105,7 +2164,9 @@
             'Social media comparison hurts student confidence more than tough exams do.',
             'Today’s students face heavier societal pressure than previous generations.',
             'Pulling an all-nighter before an exam does more harm than going to sleep unprepared.',
-            'Strict discipline builds stronger character than gentle encouragement.'
+            'Strict discipline builds stronger character than gentle encouragement.',
+            'Taking notes by hand helps you remember more than typing on a laptop.',
+            'Competition among classmates motivates growth more than it causes stress.'
           ]
         },
         everyday: {
@@ -2115,7 +2176,9 @@
             'High-caffeine energy drinks should be banned for anyone under 18.',
             'Outdoor sports are healthier for teenagers than indoor gym workouts.',
             'Fast-food advertisements should be banned during daytime hours.',
-            'Walking or cycling to school should be incentivized over private car drop-offs.'
+            'Walking or cycling to school should be incentivized over private car drop-offs.',
+            'Families should enforce a phone-free rule at the dinner table every night.',
+            'Public parks should have strict bans on smoking and vaping everywhere.'
           ],
           university: [
             'Congestion pricing should be introduced in major city centers to fund public transit.',
@@ -2123,7 +2186,9 @@
             'Pushing electric vehicles aggressively is premature without nationwide charging equity.',
             'A four-day workweek should be adopted across both public and private sectors.',
             'Urban zoning laws should mandate green rooftop spaces on all new commercial towers.',
-            'Individual lifestyle changes matter far less than strict corporate climate regulation.'
+            'Individual lifestyle changes matter far less than strict corporate climate regulation.',
+            'Right-to-repair laws should force tech companies to make smartphones easily repairable.',
+            'Public transit should be made completely free in congested urban corridors.'
           ],
           general: [
             'Remote and hybrid work make people happier and more productive than full-time office work.',
@@ -2131,7 +2196,9 @@
             'Food delivery apps have made our generation too lazy to cook basic meals.',
             'Frequent short weekend trips recharge you better than one big annual vacation.',
             'Owning a car in a major city is more of a burden than a freedom.',
-            'Minimalism is a privilege that only works when you already have financial security.'
+            'Minimalism is a privilege that only works when you already have financial security.',
+            'Cooking at home is always better than eating out even when you have a busy schedule.',
+            'Waking up early is overrated if you are naturally more creative at night.'
           ]
         },
         pop: {
@@ -2141,7 +2208,9 @@
             'Competitive esports should be recognized as an official school co-curricular club.',
             'Local films and series should prioritize cultural storytelling over viral trends.',
             'Reality TV shows promote unrealistic lifestyles to young viewers.',
-            'School libraries should include graphic novels and manga to encourage reading.'
+            'School libraries should include graphic novels and manga to encourage reading.',
+            'Social media influencers should disclose every single paid sponsorship clearly.',
+            'Music streaming has made listeners appreciate full albums less than before.'
           ],
           university: [
             'Social media platforms should be legally liable for algorithmic amplification of misinformation.',
@@ -2149,7 +2218,9 @@
             'Viral culture empowers marginalized voices more effectively than legacy media ever did.',
             'Short-form video platforms are eroding our collective capacity for deep critical thought.',
             'AI-generated artwork should never be eligible for copyright protection or creative awards.',
-            'Streaming monopolies are slowly killing independent cinema and regional filmmaking.'
+            'Streaming monopolies are slowly killing independent cinema and regional filmmaking.',
+            'Cancel culture does more to silence open debate than to achieve real justice.',
+            'Public arts funding should prioritize emerging local creators over commercial spectacles.'
           ],
           general: [
             'Celebrity and influencer worship does more harm than good to young fans.',
@@ -2157,7 +2228,9 @@
             'Movies and music from past decades had more soul than today’s algorithm-driven hits.',
             'Oversharing daily life online has destroyed the quiet joy of privacy.',
             'Spoiling a popular movie after its opening week is completely fair game.',
-            'Listening to podcasts is a better use of commute time than scrolling social feeds.'
+            'Listening to podcasts is a better use of commute time than scrolling social feeds.',
+            'Remaking classic films almost never improves on the original.',
+            'Algorithms have made everyone’s music and fashion taste look the same.'
           ]
         },
         society: {
@@ -2167,7 +2240,9 @@
             'Modern urban lifestyles have eroded traditional Malaysian neighborhood spirit.',
             'Public CCTV networks improve community safety enough to outweigh privacy concerns.',
             'Youths should be given a stronger voice in local town council decisions.',
-            'Strict fines are more effective than awareness campaigns in stopping public littering.'
+            'Strict fines are more effective than awareness campaigns in stopping public littering.',
+            'Animal cruelty laws should carry much harsher mandatory penalties.',
+            'Multicultural exchange programs should be compulsory for all Malaysian students.'
           ],
           university: [
             'The mandatory retirement age should be raised to match longer life expectancies.',
@@ -2175,7 +2250,9 @@
             'Youth representation quotas should be mandatory in local and national policymaking bodies.',
             'Rapid urban development sacrifices green spaces and resident mental well-being.',
             'Digital identity verification should be required to eliminate anonymous online harassment.',
-            'Public funding should prioritize preventive healthcare over expanding hospital capacity.'
+            'Public funding should prioritize preventive healthcare over expanding hospital capacity.',
+            'Universal basic digital access should be recognized as a fundamental human right.',
+            'Heritage buildings should be protected even when redevelopment promises higher economic returns.'
           ],
           general: [
             'Online friendships can be just as loyal and meaningful as in-person friendships.',
@@ -2183,33 +2260,41 @@
             'Society is far too quick to ruin someone’s reputation over one online mistake.',
             'Brutal honesty is always kinder than polite white lies.',
             'Traditions should evolve freely rather than be preserved strictly as they were.',
-            'It is better to have two deeply loyal friends than twenty casual acquaintances.'
+            'It is better to have two deeply loyal friends than twenty casual acquaintances.',
+            'Forgiving someone does not mean you have to keep them in your life.',
+            'People judge others too quickly by their job title rather than their character.'
           ]
         }
       }),
 
-      /* ---------------- EN: RANDOM WORD (3 levels × 18 = 54) ---------------- */
+      /* ---------------- EN: EVERYDAY RANDOM WORDS (30 UNIQUE PER LEVEL = 90) ---------------- */
       en_word: expandBank({
         all: {
           spm: [
-            'Midnight', 'Footsteps', 'Bridge', 'Lantern', 'Compass', 'Storm',
-            'Envelope', 'Echo', 'Horizon', 'Keyhole', 'Shadow', 'Promise',
-            'Harbor', 'Clockwork', 'Footprint', 'Whistle', 'Mirror', 'Spark'
+            'Homework', 'Umbrella', 'Backpack', 'Alarm', 'Uniform', 'Library',
+            'Shortcut', 'Mistake', 'Promise', 'Rain', 'Weekend', 'Window',
+            'Mirror', 'Queue', 'Quiet', 'Secret', 'Bridge', 'Shoes',
+            'Clock', 'Shadow', 'Ticket', 'Bicycle', 'Friend', 'Voice',
+            'Message', 'Lunchbox', 'Notebook', 'Classroom', 'Morning', 'Memory'
           ],
           university: [
-            'Catalyst', 'Dichotomy', 'Resilience', 'Paradox', 'Equilibrium', 'Momentum',
-            'Threshold', 'Sovereignty', 'Ephemeral', 'Synthesis', 'Integrity', 'Paradigm',
-            'Trajectory', 'Nuance', 'Legacy', 'Asymmetry', 'Inertia', 'Consensus'
+            'Deadline', 'Coffee', 'Budget', 'Commute', 'Laptop', 'Rent',
+            'Internship', 'Laundry', 'Roommate', 'Resume', 'Burnout', 'Receipt',
+            'Traffic', 'Lecture', 'Email', 'Schedule', 'Parking', 'Habit',
+            'Balance', 'Routine', 'Feedback', 'Savings', 'Battery', 'Upgrade',
+            'Focus', 'Pressure', 'Backup', 'Network', 'Notes', 'Project'
           ],
           general: [
-            'Nostalgia', 'Plot Twist', 'Deja Vu', 'Serendipity', 'Daydream', 'Detour',
-            'Algorithm', 'Unplugged', 'Wanderlust', 'Afterglow', 'Wildcard', 'Reset',
-            'Overthinking', 'Side Quest', 'Comfort Zone', 'Milestone', 'Spotlight', 'Pause'
+            'Traffic', 'Coffee', 'Receipt', 'Refund', 'Stranger', 'Elevator',
+            'Suitcase', 'Blanket', 'Charger', 'Shortcut', 'Weekend', 'Silence',
+            'Delivery', 'Password', 'Neighbor', 'Menu', 'Waiting', 'Jacket',
+            'Kitchen', 'Comfort', 'Regret', 'Change', 'Surprise', 'Corner',
+            'Wallet', 'Weather', 'Holiday', 'Queue', 'Desk', 'Apology'
           ]
         }
       }),
 
-      /* ---------------- BM: ISU SEMASA (6 domains × 3 levels × 6 = 108) ---------------- */
+      /* ---------------- BM: ISU SEMASA (6 domains × 3 levels × 8 = 144) ---------------- */
       bm_isu: expandBank({
         economy: {
           spm: [
@@ -2218,7 +2303,9 @@
             'Peranan pengguna bijak dalam menangani kenaikan harga barangan keperluan',
             'Kebaikan menyokong produk buatan tempatan demi ekonomi negara',
             'Risiko pembelian impulsif ketika jualan murah dalam talian kepada remaja',
-            'Bagaimana pengurusan wang saku harian membentuk disiplin kewangan masa depan'
+            'Bagaimana pengurusan wang saku harian membentuk disiplin kewangan masa depan',
+            'Membezakan antara keperluan dengan kehendak dalam perbelanjaan harian remaja',
+            'Kebaikan kerja sambilan semasa cuti sekolah dalam melatih sikap berdikari'
           ],
           university: [
             'Cabaran ekonomi gig terhadap jaminan kerjaya dan perlindungan sosial graduan muda',
@@ -2226,7 +2313,9 @@
             'Transformasi digital PKS Malaysia dalam menghadapi persaingan serantau ASEAN',
             'Keberkesanan subsidi bersasar berbanding subsidi pukal dalam menstabilkan fiskal negara',
             'Fenomena penghijrahan bakat (brain drain) dan strategi mengekalkan tenaga pakar tempatan',
-            'Kesan automasi dan AI terhadap peluang pekerjaan peringkat permulaan graduan'
+            'Kesan automasi dan AI terhadap peluang pekerjaan peringkat permulaan graduan',
+            'Krisis kemampuan memiliki rumah pertama bagi golongan profesional muda di bandar besar',
+            'Peranan kewangan hijau dan piawaian ESG dalam menarik pelaburan asing berkualiti'
           ],
           general: [
             'Kenapa susah sangat nak simpan RM10,000 pertama sebelum umur 25 tahun?',
@@ -2234,7 +2323,9 @@
             'Budaya bayar ansuran (BNPL): Penyelamat bajet atau perangkap hutang senyap?',
             'Kerja gaji stabil tapi bosan vs kerja minat sendiri tapi pendapatan tak menentu',
             'Adakah pembayaran e-dompet membuatkan kita lebih cepat berbelanja tanpa sedar?',
-            'Tabiat kewangan apa yang anda harap anda pelajari lima tahun lebih awal?'
+            'Tabiat kewangan apa yang anda harap anda pelajari lima tahun lebih awal?',
+            'Adakah membahagi bil makan sama rata bersama rakan sentiasa adil?',
+            'Mengapa langganan bulanan aplikasi diam-diam mengeringkan bajet kita?'
           ]
         },
         education: {
@@ -2244,7 +2335,9 @@
             'Kepentingan menguasai bahasa Inggeris selain memartabatkan bahasa Melayu',
             'Langkah-langkah memupuk budaya membaca dalam kalangan generasi muda',
             'Kepentingan eksperimen praktikal dalam memupuk minat murid terhadap bidang STEM',
-            'Peranan bimbingan rakan sebaya dalam meningkatkan pencapaian akademik kelas'
+            'Peranan bimbingan rakan sebaya dalam meningkatkan pencapaian akademik kelas',
+            'Mengapa perpustakaan sekolah masih relevan pada era telefon pintar',
+            'Bagaimana lawatan sambil belajar menjadikan mata pelajaran lebih mudah difahami'
           ],
           university: [
             'Relevansi pendidikan teknikal dan vokasional (TVET) dalam memenuhi keperluan industri berteknologi tinggi',
@@ -2252,7 +2345,9 @@
             'Ketidakpadanan kemahiran graduan universiti dengan kehendak pasaran buruh semasa',
             'Jurang akses pendidikan berkualiti antara kawasan bandar dengan pedalaman Malaysia',
             'Keperluan program pengajian rentas disiplin berbanding pengkhususan tunggal di universiti',
-            'Nilai penyelidikan akademik berbanding pengalaman praktikal industri yang pantas berubah'
+            'Nilai penyelidikan akademik berbanding pengalaman praktikal industri yang pantas berubah',
+            'Kesan program pertukaran pelajar antarabangsa terhadap daya saing graduan tempatan',
+            'Menilai keberkesanan sijil mikro dalam talian berbanding ijazah konvensional'
           ],
           general: [
             'Subjek sekolah mana yang patut diajar secara praktikal untuk kehidupan dewasa sebenar?',
@@ -2260,7 +2355,9 @@
             'Kenapa ramai orang lupa hampir semua formula sekolah selepas tamat peperiksaan?',
             'Patutkah kelas bermula lebih lewat pada waktu pagi supaya pelajar lebih segar?',
             'Apakah ciri seorang guru yang membuatkan kita masih ingat ajarannya sampai hari ini?',
-            'Belajar bahasa baharu melalui filem dan perbualan vs kelas formal: Mana lebih cepat?'
+            'Belajar bahasa baharu melalui filem dan perbualan vs kelas formal: Mana lebih cepat?',
+            'Adakah peperiksaan bertulis benar-benar mengukur kepandaian atau sekadar hafalan?',
+            'Satu subjek yang anda kurang minat di sekolah tetapi kini terasa sangat berguna'
           ]
         },
         student: {
@@ -2270,7 +2367,9 @@
             'Peranan rakan sebaya dalam mempengaruhi sahsiah dan pencapaian murid',
             'Kepentingan pengurusan masa yang sistematik antara ulang kaji dan rehat',
             'Mengapa berani bertanya soalan di dalam kelas membantu pelajar lebih cepat faham',
-            'Mengimbangi harapan ibu bapa dengan minat kerjaya sendiri selepas tamat sekolah'
+            'Mengimbangi harapan ibu bapa dengan minat kerjaya sendiri selepas tamat sekolah',
+            'Bagaimana kelab debat dan sukan membina keyakinan diri pelajar yang pemalu',
+            'Langkah mudah mengatasi sikap suka bertangguh ketika menyiapkan kerja sekolah'
           ],
           university: [
             'Keseimbangan antara penglibatan aktiviti persatuan dengan pencapaian akademik mahasiswa',
@@ -2278,7 +2377,9 @@
             'Kesan budaya persaingan melampau terhadap kesihatan mental pelajar universiti',
             'Keperluan sokongan kaunseling profesional yang lebih mudah diakses di kampus',
             'Cabaran berdikari dan mengurus kewangan bagi mahasiswa yang tinggal jauh dari keluarga',
-            'Kepentingan membina rangkaian profesional dan latihan industri sebelum bergraduasi'
+            'Kepentingan membina rangkaian profesional dan latihan industri sebelum bergraduasi',
+            'Mengurus keletihan akademik ketika menyiapkan tesis dan projek tahun akhir',
+            'Bagaimana kepimpinan persatuan kampus melatih mahasiswa menghadapi realiti tempat kerja'
           ],
           general: [
             'Belajar berkumpulan di kafe: Betul-betul produktif atau lebih banyak berborak?',
@@ -2286,7 +2387,9 @@
             'Nota tulisan tangan yang kemas vs nota digital ringkas: Mana lebih berkesan?',
             'Cabaran bangun awal ke kelas pagi selepas berjaga menyiapkan tugasan',
             'Cara bijak menghadapi ahli kumpulan tugasan yang suka lepas tangan',
-            'Adakah mendengar muzik sambil belajar benar-benar membantu fokus?'
+            'Adakah mendengar muzik sambil belajar benar-benar membantu fokus?',
+            'Kenapa kumpulan sembang tugasan selalu senyap bila hampir tarikh akhir?',
+            'Tidur sekejap selepas kelas: Membantu segar semula atau merosakkan jadual tidur malam?'
           ]
         },
         everyday: {
@@ -2296,7 +2399,9 @@
             'Langkah menjaga keselamatan diri ketika melayari internet dan media sosial',
             'Kebaikan meluangkan masa berkualiti bersama keluarga tanpa gangguan gajet',
             'Kepentingan tidur yang cukup dan minum air kosong untuk kecergasan pelajar',
-            'Bagaimana membantu kerja rumah melatih remaja menjadi dewasa yang bertanggungjawab'
+            'Bagaimana membantu kerja rumah melatih remaja menjadi dewasa yang bertanggungjawab',
+            'Kepentingan makan bersama keluarga dalam mengeratkan hubungan kekeluargaan',
+            'Langkah mudah menjimatkan elektrik dan air dalam rutin harian di rumah'
           ],
           university: [
             'Kebergantungan masyarakat bandar terhadap kenderaan persendirian dan kesannya kepada kualiti hidup',
@@ -2304,7 +2409,9 @@
             'Keperluan reka bentuk bandar mesra pejalan kaki dan pengangkutan awam bersepadu',
             'Kesan pencemaran mikroplastik terhadap rantaian makanan dan kesihatan awam',
             'Bagaimana gelombang haba tropika mengubah rutin harian dan penggunaan tenaga bandar',
-            'Psikologi budaya serba mudah dan kesannya terhadap jejak karbon masyarakat moden'
+            'Psikologi budaya serba mudah dan kesannya terhadap jejak karbon masyarakat moden',
+            'Kesihatan pencegahan berbanding peningkatan penyakit gaya hidup dalam kalangan dewasa muda',
+            'Mengimbangi pembangunan perumahan padat dengan keperluan taman awam dan ruang hijau'
           ],
           general: [
             'Budaya lepak lewat malam di kedai mamak: Tradisi sosial atau tabiat kurang sihat?',
@@ -2312,7 +2419,9 @@
             'Detoks digital hujung minggu: Mampukah kita hidup 24 jam tanpa telefon pintar?',
             'Kopi mahal setiap pagi vs bancuh sendiri di rumah: Mana lebih berbaloi?',
             'Bangun jam 5 pagi vs berjaga malam: Mana sebenarnya lebih produktif?',
-            'Kenapa rasa sangat susah nak kekalkan rutin bersenam lebih daripada sebulan?'
+            'Kenapa rasa sangat susah nak kekalkan rutin bersenam lebih daripada sebulan?',
+            'Kenapa soalan "nak makan apa hari ini?" adalah keputusan paling sukar setiap hari?',
+            'Adakah mengemas bilik benar-benar menenangkan fikiran atau sekadar alasan bertangguh?'
           ]
         },
         pop: {
@@ -2322,7 +2431,9 @@
             'Kesan budaya hiburan luar terhadap minat remaja terhadap seni warisan tempatan',
             'Kepentingan menapis kandungan hiburan sebelum dikongsi kepada rakan-rakan',
             'Bagaimana e-sukan mampu melatih strategi dan kerjasama apabila dikawal dengan baik',
-            'Kepentingan karya filem dan animasi tempatan mengetengahkan identiti Malaysia'
+            'Kepentingan karya filem dan animasi tempatan mengetengahkan identiti Malaysia',
+            'Pengaruh promosi selebriti terhadap gaya hidup dan perbelanjaan remaja',
+            'Bagaimana muzik dan audio siar membantu pelajar menenangkan fikiran selepas sekolah'
           ],
           university: [
             'Fenomena budaya tular dan kesannya terhadap pemikiran rasional masyarakat digital',
@@ -2330,7 +2441,9 @@
             'Algoritma media sosial dan kesannya terhadap penyempitan pandangan belia',
             'Potensi industri kreatif dan animasi tempatan menembusi pasaran antarabangsa',
             'Seni dan muzik janaan AI: Peluang kreativiti baharu atau ancaman kepada pengkarya?',
-            'Hubungan parasosial antara peminat dengan pencipta kandungan dalam ekonomi digital'
+            'Hubungan parasosial antara peminat dengan pencipta kandungan dalam ekonomi digital',
+            'Pengaruh platform penstriman global terhadap representasi budaya dan bahasa tempatan',
+            'Pengkomersialan nostalgia dalam penghasilan semula filem dan permainan video moden'
           ],
           general: [
             'Adakah budaya FOMO membuatkan generasi muda sukar rasa puas dengan hidup sendiri?',
@@ -2338,7 +2451,9 @@
             'Kenapa lagu-lagu era 90-an dan 2000-an masih lagi melekat di hati ramai orang?',
             'Konsert artis antarabangsa: Pengalaman sekali seumur hidup atau pembaziran tiket mahal?',
             'Adakah treler filem zaman sekarang terlalu banyak membocorkan jalan cerita?',
-            'Dunia fiksyen dari buku atau filem mana yang anda ingin tinggal di dalamnya?'
+            'Dunia fiksyen dari buku atau filem mana yang anda ingin tinggal di dalamnya?',
+            'Kenapa kita suka ulang tonton siri lama yang sama daripada mula siri baharu?',
+            'Adakah merakam konsert guna telefon merosakkan pengalaman menikmati persembahan secara langsung?'
           ]
         },
         society: {
@@ -2348,7 +2463,9 @@
             'Peranan aktiviti kesukarelawanan dalam membentuk remaja yang prihatin',
             'Cara membanteras gejala buli di sekolah dan di alam maya secara menyeluruh',
             'Bagaimana amalan kunjung-mengunjung musim perayaan mengukuhkan perpaduan negara',
-            'Kepentingan menjaga adab sivik dan kebersihan di taman awam serta pengangkutan awam'
+            'Kepentingan menjaga adab sivik dan kebersihan di taman awam serta pengangkutan awam',
+            'Bagaimana aktiviti gotong-royong memupuk rasa sayang terhadap persekitaran komuniti',
+            'Mengapa sikap belas kasihan terhadap haiwan terbiar mencerminkan nilai masyarakat'
           ],
           university: [
             'Persediaan Malaysia menghadapi status negara menua menjelang tahun 2030',
@@ -2356,7 +2473,9 @@
             'Ketidaksamaan akses penjagaan kesihatan mental antara komuniti bandar dengan luar bandar',
             'Peranan badan bukan kerajaan (NGO) dalam memperkasa komuniti terpinggir',
             'Mengimbangi pembangunan pesat bandar dengan pemeliharaan kawasan warisan bersejarah',
-            'Penglibatan sivik belia: Beralih daripada aktivisme atas talian kepada impak komuniti sebenar'
+            'Penglibatan sivik belia: Beralih daripada aktivisme atas talian kepada impak komuniti sebenar',
+            'Inklusi digital untuk warga emas apabila perkhidmatan awam semakin beralih ke dalam talian',
+            'Bagaimana reka bentuk bandar inklusif membantu kebebasan golongan orang kurang upaya (OKU)'
           ],
           general: [
             'Mengapa ramai orang dewasa semakin susah mencari kawan rapat baharu selepas tamat belajar?',
@@ -2364,12 +2483,14 @@
             'Jiran di kondominium: Kenapa ramai lebih selesa tutup pintu daripada bertegur sapa?',
             'Perkahwinan besar-besaran vs majlis ringkas: Mana lebih masuk akal hari ini?',
             'Adakah budi bahasa semakin pudar dalam interaksi harian bersama orang asing?',
-            'Kebaikan kecil daripada orang asing yang masih anda ingat sehingga hari ini'
+            'Kebaikan kecil daripada orang asing yang masih anda ingat sehingga hari ini',
+            'Mengapa ramai orang segan meminta bantuan walaupun sedang sangat terbeban?',
+            'Adakah dunia digital menjadikan kita lebih rapat atau sebenarnya lebih sunyi?'
           ]
         }
       }),
 
-      /* ---------------- BM: DEBAT / FORUM REMAJA (6 domains × 3 levels × 6 = 108) ---------------- */
+      /* ---------------- BM: DEBAT / FORUM REMAJA (6 domains × 3 levels × 8 = 144) ---------------- */
       bm_debate: expandBank({
         economy: {
           spm: [
@@ -2378,7 +2499,9 @@
             'Kerajaan patut mewajibkan cukai lebih tinggi ke atas makanan segera dan minuman bergula.',
             'Membeli barangan buatan tempatan adalah tanggungjawab moral setiap warganegara.',
             'Wang saku remaja patut diberikan berdasarkan tugasan rumah dan bukannya secara percuma.',
-            'Sistem pembayaran tanpa tunai wajar menggantikan wang tunai di semua kantin sekolah.'
+            'Sistem pembayaran tanpa tunai wajar menggantikan wang tunai di semua kantin sekolah.',
+            'Kerja sambilan pada hujung minggu wajar digalakkan untuk pelajar sekolah menengah.',
+            'Iklan yang menyasarkan remaja di media sosial perlu dikawal selia dengan lebih ketat.'
           ],
           university: [
             'Ekonomi gig memberi lebih banyak mudarat jangka panjang berbanding manfaat kepada graduan muda.',
@@ -2386,7 +2509,9 @@
             'Automasi dan AI akan mewujudkan lebih banyak peluang kerjaya baharu berbanding kehilangan pekerjaan.',
             'Dasar subsidi pukal wajar dimansuhkan sepenuhnya dan digantikan dengan bantuan tunai bersasar.',
             'Insentif cukai korporat hanya wajar diberikan kepada syarikat yang memenuhi sasaran kelestarian alam.',
-            'Mata wang kripto membawa lebih banyak risiko kepada pelabur runcit berbanding manfaat inklusi kewangan.'
+            'Mata wang kripto membawa lebih banyak risiko kepada pelabur runcit berbanding manfaat inklusi kewangan.',
+            'Kerajaan wajar mengehadkan platform sewaan jangka pendek demi melindungi kemampuan rumah penduduk tempatan.',
+            'Cukai kekayaan ke atas golongan maha kaya diperlukan untuk membiayai prasarana awam.'
           ],
           general: [
             'Masyarakat tanpa tunai sepenuhnya menyusahkan golongan berusia dan peniaga kecil.',
@@ -2394,7 +2519,9 @@
             'Bekerja di luar negara demi gaji lebih lumayan tidak bermakna seseorang kurang patriotik.',
             'Pengiklanan pempengaruh lebih banyak mengelirukan pengguna daripada membantu.',
             'Budaya memberi tip tidak patut dinormalisasi di restoran Malaysia.',
-            'Wang mampu membeli kebahagiaan apabila keperluan asas hidup telah terjamin.'
+            'Wang mampu membeli kebahagiaan apabila keperluan asas hidup telah terjamin.',
+            'Mempunyai pendapatan sampingan kini satu keperluan dan bukan lagi pilihan tambahan.',
+            'Barangan mewah bukanlah ukuran sebenar kejayaan seseorang.'
           ]
         },
         education: {
@@ -2404,7 +2531,9 @@
             'Sains dan Matematik di sekolah menengah wajar diajar sepenuhnya dalam bahasa Inggeris.',
             'Pakaian seragam sekolah masih relevan untuk memupuk kesamarataan dalam kalangan murid.',
             'Kemahiran pengekodan dan reka bentuk digital wajar diwajibkan kepada semua murid sekolah menengah.',
-            'Buku teks bercetak wajar digantikan sepenuhnya dengan tablet digital di sekolah.'
+            'Buku teks bercetak wajar digantikan sepenuhnya dengan tablet digital di sekolah.',
+            'Pengucapan awam wajar dijadikan komponen dinilai secara rasmi di semua sekolah menengah.',
+            'Sekolah patut memperuntukkan satu petang setiap minggu khusus untuk kemahiran hidup praktikal.'
           ],
           university: [
             'Pentaksiran berterusan jauh lebih adil berbanding peperiksaan berpusat tunggal dalam menentukan masa depan pelajar.',
@@ -2412,7 +2541,9 @@
             'Tempoh pengajian ijazah sarjana muda patut dipendekkan dengan memberi fokus kepada latihan industri.',
             'Pendidikan tinggi percuma untuk semua akan membebankan kewangan negara dalam jangka panjang.',
             'Universiti awam perlu mengutamakan impak penyelidikan tempatan berbanding kedudukan ranking antarabangsa.',
-            'Bidang sastera dan kemanusiaan kekal sama penting dengan STEM dalam ekonomi dipacu AI.'
+            'Bidang sastera dan kemanusiaan kekal sama penting dengan STEM dalam ekonomi dipacu AI.',
+            'Penguasaan bahasa ketiga wajar dijadikan syarat wajib bergraduasi bagi semua mahasiswa.',
+            'Ijazah secara dalam talian wajar menerima pengiktirafan setara dengan pengajian di kampus.'
           ],
           general: [
             'Ijazah universiti bukan lagi jaminan utama kejayaan kerjaya pada abad ke-21.',
@@ -2420,7 +2551,9 @@
             'Kerja berkumpulan di sekolah dan universiti lebih banyak melatih kesabaran daripada ilmu sebenar.',
             'Kemahiran insaniah dan komunikasi jauh lebih penting daripada keputusan peperiksaan cemerlang.',
             'Gred peperiksaan patut digantikan dengan maklum balas bertulis bagi subjek kreatif.',
-            'Belajar daripada kegagalan jauh lebih berkesan daripada mengikut silibus langkah demi langkah.'
+            'Belajar daripada kegagalan jauh lebih berkesan daripada mengikut silibus langkah demi langkah.',
+            'Sekolah terlalu menumpukan hafalan berbanding pemikiran kritis sebenar.',
+            'Kemahiran yang dipelajari sendiri sering lebih bernilai daripada sijil formal di tempat kerja moden.'
           ]
         },
         student: {
@@ -2430,7 +2563,9 @@
             'Kelas tuisyen berbayar mewujudkan ketidakadilan pendidikan antara pelajar bandar dan luar bandar.',
             'Pelajar sekolah menengah wajar dihadkan masa penggunaan media sosial oleh ibu bapa.',
             'Pengawas sekolah patut dipilih melalui undian murid dan bukannya lantikan guru semata-mata.',
-            'Sekolah satu jantina menyediakan persekitaran pembelajaran yang lebih fokus berbanding sekolah campur.'
+            'Sekolah satu jantina menyediakan persekitaran pembelajaran yang lebih fokus berbanding sekolah campur.',
+            'Sekolah wajar mengharamkan penjualan minuman bertenaga dan snek bergula tinggi di kawasan sekolah.',
+            'Setiap murid wajar mempelajari asas pertolongan cemas sebelum menamatkan sekolah menengah.'
           ],
           university: [
             'Pelajar universiti wajar mengambil tahun rehat (gap year) sebelum memasuki alam pekerjaan.',
@@ -2438,7 +2573,9 @@
             'Kehadiran kuliah fizikal tidak lagi perlu diwajibkan apabila rakaman digital tersedia.',
             'Mahasiswa yang bekerja sambilan memperoleh kelebihan daya saing lebih tinggi berbanding pelajar sepenuh masa.',
             'Majlis perwakilan pelajar wajar diberi kuasa undi rasmi dalam lembaga pengurusan universiti.',
-            'Pemilihan biasiswa kompetitif patut memberi keutamaan lebih besar kepada latar belakang sosioekonomi.'
+            'Pemilihan biasiswa kompetitif patut memberi keutamaan lebih besar kepada latar belakang sosioekonomi.',
+            'Universiti wajar mewajibkan modul literasi kesihatan mental kepada semua pelajar tahun pertama.',
+            'Latihan industri wajar diwajibkan oleh undang-undang untuk membayar elaun sara hidup minimum.'
           ],
           general: [
             'Belajar secara bersendirian jauh lebih berkesan daripada sesi ulang kaji berkumpulan.',
@@ -2446,7 +2583,9 @@
             'Tekanan untuk sentiasa kelihatan berjaya di media sosial lebih memudaratkan daripada tekanan peperiksaan.',
             'Pelajar hari ini lebih terbeban dengan jangkaan masyarakat berbanding generasi terdahulu.',
             'Berjaga sepanjang malam sebelum peperiksaan membawa lebih banyak mudarat daripada tidur awal.',
-            'Disiplin yang tegas membentuk jati diri lebih kuat berbanding pendekatan lembut.'
+            'Disiplin yang tegas membentuk jati diri lebih kuat berbanding pendekatan lembut.',
+            'Menulis nota dengan tangan membantu ingatan lebih baik daripada menaip di komputer riba.',
+            'Persaingan antara rakan sekelas lebih banyak mendorong kemajuan daripada menimbulkan tekanan.'
           ]
         },
         everyday: {
@@ -2456,7 +2595,9 @@
             'Penjualan minuman tenaga berkafein tinggi patut diharamkan kepada remaja bawah 18 tahun.',
             'Aktiviti riadah luar rumah lebih baik daripada bersenam di gimnasium tertutup.',
             'Iklan makanan segera patut diharamkan sepanjang waktu siaran siang hari.',
-            'Pelajar yang berjalan kaki atau berbasikal ke sekolah wajar diberikan insentif khas.'
+            'Pelajar yang berjalan kaki atau berbasikal ke sekolah wajar diberikan insentif khas.',
+            'Keluarga wajar menguatkuasakan peraturan tanpa telefon di meja makan setiap malam.',
+            'Taman awam wajar mengharamkan sepenuhnya aktiviti merokok dan vape di semua kawasan.'
           ],
           university: [
             'Caj kesesakan jalan raya wajar diperkenalkan di pusat bandar utama bagi menggalakkan pengangkutan awam.',
@@ -2464,7 +2605,9 @@
             'Peralihan kepada kenderaan elektrik (EV) di Malaysia terlalu awal tanpa prasarana pengecasan menyeluruh.',
             'Dasar empat hari bekerja seminggu wajar dilaksanakan di sektor awam dan swasta Malaysia.',
             'Undang-undang perancangan bandar wajar mewajibkan ruang hijau di atas bumbung bangunan komersial baharu.',
-            'Perubahan gaya hidup individu jauh kurang berkesan berbanding penguatkuasaan iklim ke atas syarikat besar.'
+            'Perubahan gaya hidup individu jauh kurang berkesan berbanding penguatkuasaan iklim ke atas syarikat besar.',
+            'Undang-undang hak membaiki (right-to-repair) wajar memaksa syarikat teknologi memudahkan pembaikan peranti.',
+            'Pengangkutan awam wajar dijadikan percuma sepenuhnya di koridor bandar yang sesak.'
           ],
           general: [
             'Bekerja dari rumah jauh lebih produktif berbanding bekerja sepenuh masa di pejabat.',
@@ -2472,7 +2615,9 @@
             'Aplikasi penghantaran makanan membuatkan generasi muda semakin malas memasak sendiri.',
             'Cuti pendek tetapi kerap lebih menyegarkan minda daripada satu percutian panjang setahun sekali.',
             'Memiliki kereta sendiri di bandar besar lebih banyak menjadi beban daripada kebebasan.',
-            'Gaya hidup minimalis hanya mudah diamalkan apabila seseorang sudah stabil dari segi kewangan.'
+            'Gaya hidup minimalis hanya mudah diamalkan apabila seseorang sudah stabil dari segi kewangan.',
+            'Memasak di rumah sentiasa lebih baik daripada makan di luar walaupun jadual sibuk.',
+            'Bangun awal pagi terlalu diagungkan sedangkan ramai orang lebih kreatif pada waktu malam.'
           ]
         },
         pop: {
@@ -2482,7 +2627,9 @@
             'Permainan e-sukan wajar diiktiraf secara rasmi sebagai aktiviti kokurikulum di sekolah.',
             'Filem dan drama tempatan perlu mengetengahkan lebih banyak unsur budaya Malaysia berbanding hiburan semata-mata.',
             'Rancangan realiti televisyen mempromosikan gaya hidup tidak realistik kepada remaja.',
-            'Perpustakaan sekolah wajar menyediakan novel grafik dan komik bagi memupuk minat membaca.'
+            'Perpustakaan sekolah wajar menyediakan novel grafik dan komik bagi memupuk minat membaca.',
+            'Pempengaruh media sosial wajib menyatakan dengan jelas setiap kandungan tajaan berbayar.',
+            'Penstriman muzik menjadikan pendengar kurang menghargai sesebuah album secara keseluruhan.'
           ],
           university: [
             'Kebebasan bersuara di media sosial memerlukan kawal selia undang-undang yang lebih ketat.',
@@ -2490,7 +2637,9 @@
             'Budaya tular memberi lebih banyak suara kepada golongan terpinggir berbanding saluran media tradisional.',
             'Kandungan video pendek merosakkan keupayaan pemikiran mendalam generasi digital.',
             'Karya seni janaan AI tidak wajar layak menerima perlindungan hak cipta atau anugerah kreatif.',
-            'Monopoli platform penstriman perlahan-lahan mematikan industri pawagam dan filem bebas tempatan.'
+            'Monopoli platform penstriman perlahan-lahan mematikan industri pawagam dan filem bebas tempatan.',
+            'Budaya boikot siber lebih banyak menyekat perdebatan terbuka daripada menegakkan keadilan sebenar.',
+            'Dana seni awam patut mengutamakan pengkarya tempatan baharu berbanding acara komersial besar.'
           ],
           general: [
             'Budaya memuja selebriti dan pempengaruh secara melampau membawa lebih banyak keburukan.',
@@ -2498,7 +2647,9 @@
             'Kualiti muzik dan filem generasi dahulu jauh lebih bermakna daripada karya zaman sekarang.',
             'Memuat naik setiap detik kehidupan peribadi di internet menghilangkan nilai privasi diri.',
             'Membincangkan pengakhiran filem popular selepas seminggu tayangan adalah perkara yang wajar.',
-            'Mendengar audio siar (podcast) lebih bermanfaat ketika memandu berbanding menatal media sosial.'
+            'Mendengar audio siar (podcast) lebih bermanfaat ketika memandu berbanding menatal media sosial.',
+            'Penghasilan semula filem klasik hampir tidak pernah menandingi kehebatan versi asal.',
+            'Algoritma menjadikan cita rasa muzik dan fesyen semua orang kelihatan seragam.'
           ]
         },
         society: {
@@ -2508,7 +2659,9 @@
             'Semangat kejiranan di bandar semakin luntur kerana sikap individualistik masyarakat moden.',
             'Penggunaan kamera litar tertutup (CCTV) di kawasan awam lebih banyak membawa kebaikan daripada isu privasi.',
             'Golongan belia patut diberi ruang bersuara dalam mesyuarat pihak berkuasa tempatan.',
-            'Denda tegas lebih berkesan berbanding kempen kesedaran untuk membanteras pembuangan sampah.'
+            'Denda tegas lebih berkesan berbanding kempen kesedaran untuk membanteras pembuangan sampah.',
+            'Undang-undang penganiayaan haiwan wajar mengenakan hukuman mandatori yang jauh lebih berat.',
+            'Program pertukaran budaya pelbagai kaum wajar diwajibkan kepada semua pelajar Malaysia.'
           ],
           university: [
             'Umur persaraan wajib wajar dinaikkan sejajar dengan peningkatan jangka hayat rakyat Malaysia.',
@@ -2516,7 +2669,9 @@
             'Kuota perwakilan belia wajar diwajibkan dalam badan pembuat dasar di peringkat tempatan dan nasional.',
             'Pembangunan pesat bandar mengorbankan ruang hijau dan kesihatan psikologi penduduk.',
             'Pengesahan identiti digital wajar diwajibkan bagi menghapuskan gangguan siber tanpa nama.',
-            'Peruntukan kesihatan awam patut mengutamakan pencegahan penyakit berbanding pembinaan hospital baharu.'
+            'Peruntukan kesihatan awam patut mengutamakan pencegahan penyakit berbanding pembinaan hospital baharu.',
+            'Akses internet asas sejagat wajar diiktiraf sebagai hak asasi manusia moden.',
+            'Bangunan warisan bersejarah wajib dipelihara walaupun pembangunan semula menjanjikan pulangan ekonomi lebih tinggi.'
           ],
           general: [
             'Persahabatan dalam talian boleh menjadi sama ikhlas dan bermakna seperti persahabatan dunia nyata.',
@@ -2524,12 +2679,14 @@
             'Masyarakat kita terlalu cepat menghakimi seseorang berdasarkan satu kesilapan di internet.',
             'Kejujuran yang pahit sentiasa lebih baik daripada pujian manis demi menjaga hati.',
             'Tradisi wajar berubah mengikut peredaran masa dan tidak perlu dikekalkan secara kaku.',
-            'Memiliki dua sahabat yang benar-benar setia jauh lebih bernilai daripada dua puluh kenalan biasa.'
+            'Memiliki dua sahabat yang benar-benar setia jauh lebih bernilai daripada dua puluh kenalan biasa.',
+            'Memaafkan seseorang tidak bermakna kita wajib mengekalkannya dalam hidup kita.',
+            'Masyarakat terlalu cepat menilai seseorang berdasarkan jawatan kerja dan bukannya keperibadian.'
           ]
         }
       }),
 
-      /* ---------------- BM: PERIBAHASA (3 levels × 18 = 54) ---------------- */
+      /* ---------------- BM: PERIBAHASA (30 UNIQUE PER LEVEL = 90) ---------------- */
       bm_peribahasa: expandBank({
         all: {
           spm: [
@@ -2550,7 +2707,19 @@
             'Masa itu emas',
             'Bersatu kita teguh, bercerai kita roboh',
             'Membaca jambatan ilmu',
-            'Cegah sebelum parah'
+            'Cegah sebelum parah',
+            'Hendak seribu daya, tak hendak seribu dalih',
+            'Pemuda harapan bangsa, pemudi tiang negara',
+            'Budi bahasa budaya kita',
+            'Ilmu pelita hidup',
+            'Rajin dan usaha tangga kejayaan',
+            'Bagai isi dengan kuku',
+            'Tak kenal maka tak cinta',
+            'Malu bertanya sesat jalan',
+            'Air yang tenang jangan disangka tiada buaya',
+            'Seperti anjing dengan kucing',
+            'Bagai pinang dibelah dua',
+            'Bapa borek, anak rintik'
           ],
           university: [
             'Yang pipih tidak datang melayang, yang bulat tidak datang bergolek',
@@ -2570,7 +2739,19 @@
             'Air dicincang tidak akan putus',
             'Harimau mati meninggalkan belang, manusia mati meninggalkan nama',
             'Jauh perjalanan, luas pemandangan',
-            'Laksana pohon kayu tiada berbuah'
+            'Laksana pohon kayu tiada berbuah',
+            'Carik-carik bulu ayam, lama-lama bercantum juga',
+            'Gajah sama gajah berjuang, pelanduk mati di tengah-tengah',
+            'Ibarat telur sesangkak, pecah sebiji pecah semua',
+            'Kalah jadi abu, menang jadi arang',
+            'Niat hati hendak memeluk gunung, apa daya tangan tak sampai',
+            'Patah tumbuh hilang berganti',
+            'Rezeki secupak tidak akan jadi segantang',
+            'Sebab nila setitik, rosak susu sebelanga',
+            'Sepandai-pandai tupai melompat, akhirnya jatuh ke tanah juga',
+            'Seperti lembu dicucuk hidung',
+            'Tepuk air di dulang, terpercik ke muka sendiri',
+            'Yang dikejar tak dapat, yang dikendong berciciran'
           ],
           general: [
             'Ukur baju di badan sendiri',
@@ -2582,28 +2763,38 @@
             'Masuk telinga kanan, keluar telinga kiri',
             'Kecil-kecil cili api',
             'Ada udang di sebalik batu',
-            'Bagai isi dengan kuku',
-            'Malu bertanya sesat jalan',
-            'Tak kenal maka tak cinta',
-            'Lain padang lain belalang',
-            'Bagai pinang dibelah dua',
-            'Sikit-sikit lama-lama jadi bukit',
-            'Bagaikan langit dengan bumi',
             'Nasi sudah menjadi bubur',
-            'Ringan tulang berat perut'
+            'Ringan tulang berat perut',
+            'Lain padang lain belalang',
+            'Bagaikan langit dengan bumi',
+            'Seperti kaca terhempas ke batu',
+            'Bagai pungguk rindukan bulan',
+            'Seperti pahat dengan penukul',
+            'Bagai melepaskan batuk di tangga',
+            'Seperti embun di hujung rumput',
+            'Bagai kacang direbus satu',
+            'Cakap siang pandang-pandang, cakap malam dengar-dengar',
+            'Diberi betis hendak paha',
+            'Ikut hati mati, ikut rasa binasa',
+            'Kera di hutan disusukan, anak di rumah mati kelaparan',
+            'Lembu punya susu, sapi dapat nama',
+            'Melepaskan anjing tersepit',
+            'Orang mengantuk disorongkan bantal',
+            'Panas setahun dihapuskan hujan sehari',
+            'Sudah jatuh ditimpa tangga',
+            'Takut kerana salah, berani kerana benar',
+            'Untung sabut timbul, untung batu tenggelam'
           ]
         }
       })
     };
 
     /* ==========================================================================
-       3. STATE MANAGEMENT & LEVEL NORMALIZATION
+       3. STATE MANAGEMENT & LEVEL NORMALIZATION (SPM | UNIVERSITY | GENERAL)
        ========================================================================== */
     function normalizeSavedLevel(val) {
       if (val === 'spm' || val === 'university' || val === 'general') return val;
       if (val === 'kssm') return 'spm';
-      if (val === 'muet') return 'university';
-      if (val === 'santai') return 'general';
       return 'spm';
     }
 
@@ -2615,8 +2806,6 @@
       domain: 'all',
       deck: [],
       fullTurnPool: [],
-      spinCountInBucket: 0,
-      syncedBucketsThisSession: new Set(),
       aiFetchingBuckets: new Set(),
       eliminateOnSpin: false,
       numMin: 1,
@@ -2658,32 +2847,15 @@
     }
 
     /* ==========================================================================
-       4. SILENT BACKGROUND AI AUTOMATION (/api/generate) + SMART OFFLINE GUIDES
+       4. SILENT +50 AI AUTOMATION (DUAL-ENDPOINT: /api/generate + DIRECT GEMINI)
        ========================================================================== */
-    function setSyncBadge(syncing) {
-      const badge = document.getElementById('ai-sync-badge');
-      if (!badge) return;
-      if (state.mainCat === 'turn') {
-        badge.style.display = 'none';
-        return;
-      }
-      badge.style.display = 'inline-flex';
-      if (syncing) {
-        badge.classList.add('syncing');
-        badge.textContent = state.mainCat === 'bm' ? '◌ MENYELARAS AI' : '◌ SYNCING';
-      } else {
-        badge.classList.remove('syncing');
-        badge.textContent = state.mainCat === 'bm' ? '● AI SEDIA' : '● AI READY';
-      }
-    }
-
-    function getBucketKey() {
-      return `${state.mainCat}_${state.subCat}_${state.domain}_${state.level}`;
+    function getBucketKey(lang = state.mainCat, cat = state.subCat, domain = state.domain, level = state.level) {
+      return `roulette_v6_${lang}_${cat}_${domain}_${level}`;
     }
 
     function getCachedBucketTopics(bucketKey) {
       try {
-        const raw = localStorage.getItem('rs_v2_topics_' + bucketKey);
+        const raw = localStorage.getItem(bucketKey);
         const arr = raw ? JSON.parse(raw) : [];
         return Array.isArray(arr) ? arr : [];
       } catch {
@@ -2693,34 +2865,123 @@
 
     function saveCachedBucketTopics(bucketKey, items) {
       try {
-        localStorage.setItem('rs_v2_topics_' + bucketKey, JSON.stringify(items.slice(-200)));
+        localStorage.setItem(bucketKey, JSON.stringify(items.slice(-200)));
       } catch {}
     }
 
-    function getIdeaCacheKey(topicText) {
-      return `rs_v2_idea_${state.mainCat}_${state.subCat}_${state.level}_${topicText.toLowerCase().slice(0, 60)}`;
+    function getGuideCacheKey(topicText) {
+      return `roulette_v6_guide_${state.mainCat}_${state.subCat}_${state.level}_${topicText.toLowerCase().slice(0, 64)}`;
     }
 
-    function getCachedIdea(topicText) {
+    function getCachedGuide(topicText) {
       try {
-        const raw = localStorage.getItem(getIdeaCacheKey(topicText));
+        const raw = localStorage.getItem(getGuideCacheKey(topicText));
         return raw ? JSON.parse(raw) : null;
       } catch {
         return null;
       }
     }
 
-    function saveCachedIdea(topicText, ideaObj) {
+    function saveCachedGuide(topicText, obj) {
       try {
-        localStorage.setItem(getIdeaCacheKey(topicText), JSON.stringify(ideaObj));
+        localStorage.setItem(getGuideCacheKey(topicText), JSON.stringify(obj));
       } catch {}
     }
 
-    async function runSilentTopicExpansion(force = false) {
+    function setSyncBadge(mode) {
+      // mode: 'expanding' | 'ready' | 'local'
+      const badge = document.getElementById('ai-sync-badge');
+      if (!badge) return;
+      if (state.mainCat === 'turn') {
+        badge.style.display = 'none';
+        return;
+      }
+      badge.style.display = 'inline-flex';
+      badge.classList.remove('syncing', 'local');
+      if (mode === 'expanding') {
+        badge.classList.add('syncing');
+        badge.textContent = '● EXPANDING +50...';
+      } else if (mode === 'ready') {
+        badge.textContent = '● AI +50 READY';
+      } else {
+        badge.classList.add('local');
+        badge.textContent = '● LOCAL BANK';
+      }
+    }
+
+    async function callDirectGeminiJSON(promptText, retries = 3) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          temperature: 0.9,
+          responseMimeType: "application/json"
+        }
+      };
+
+      let delay = 1000;
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (raw) return JSON.parse(raw);
+          }
+        } catch {
+          // silent retry
+        }
+        if (attempt < retries - 1) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+      return null;
+    }
+
+    function buildDirectTopicsPrompt(snap, excludeList) {
+      const langName = snap.lang === 'bm' ? 'Bahasa Melayu' : 'English';
+      const levelDesc = {
+        spm: 'Malaysian Secondary School (SPM / KSSM) level',
+        university: 'University & Pre-University critical thinking level',
+        general: 'General audience, everyday relatable conversation level'
+      }[snap.level];
+
+      if (snap.category === 'word') {
+        return `Generate 50 everyday, normal, common English single words (or simple 2-word everyday phrases) used in daily life for ${levelDesc}.
+STRICT RULE: Use ONLY normal, everyday words (like Coffee, Traffic, Receipt, Shortcut, Umbrella, Weekend, Laptop, Routine). NO obscure, weird, archaic, or overly pretentious words.
+Do NOT repeat any of these words: ${JSON.stringify(excludeList.slice(0, 40))}.
+Return ONLY valid JSON: {"items": ["word1", "word2", ...]}`;
+      }
+
+      if (snap.category === 'peribahasa') {
+        return `Jana 50 peribahasa atau ungkapan menarik Bahasa Melayu yang sesuai untuk aras ${levelDesc}.
+Jangan ulang mana-mana peribahasa ini: ${JSON.stringify(excludeList.slice(0, 40))}.
+Pulangkan JSON sah sahaja: {"items": ["peribahasa 1", "peribahasa 2", ...]}`;
+      }
+
+      if (snap.category === 'debate') {
+        const domainRule = snap.domain === 'all' ? 'varied real-world topics' : `STRICTLY the subtopic "${snap.domain}"`;
+        return `Generate 50 fresh, debatable motions in ${langName} under ${domainRule} for ${levelDesc}.
+Do NOT prefix motions with "Motion:" or "Usul:". Keep each motion a crisp, debatable statement.
+Do NOT repeat any of these: ${JSON.stringify(excludeList.slice(0, 40))}.
+Return ONLY valid JSON: {"items": ["statement 1", "statement 2", ...]}`;
+      }
+
+      const domainRule = snap.domain === 'all' ? 'varied real-life issues' : `STRICTLY the subtopic "${snap.domain}"`;
+      return `Generate 50 fresh, engaging discussion/essay topics in ${langName} under ${domainRule} for ${levelDesc}.
+Every topic MUST strictly stay inside ${domainRule}.
+Do NOT repeat any of these: ${JSON.stringify(excludeList.slice(0, 40))}.
+Return ONLY valid JSON: {"items": ["topic 1", "topic 2", ...]}`;
+    }
+
+    async function runSilent50Expansion() {
       if (state.mainCat === 'turn') return;
-      const bucketKey = getBucketKey();
-      if (state.aiFetchingBuckets.has(bucketKey)) return;
-      if (!force && state.syncedBucketsThisSession.has(bucketKey)) return;
 
       const snap = {
         lang: state.mainCat,
@@ -2728,66 +2989,105 @@
         domain: state.domain,
         level: state.level
       };
+      const bucketKey = getBucketKey(snap.lang, snap.category, snap.domain, snap.level);
+      const cached = getCachedBucketTopics(bucketKey);
+
+      if (cached.length >= 50) {
+        setSyncBadge('ready');
+        return;
+      }
+
+      if (state.aiFetchingBuckets.has(bucketKey)) {
+        setSyncBadge('expanding');
+        return;
+      }
 
       state.aiFetchingBuckets.add(bucketKey);
-      setSyncBadge(true);
+      setSyncBadge('expanding');
 
+      const exclude = state.deck.slice(0, 50).map(i => i.text);
+      let rawItems = null;
+
+      // 1. Try Cloudflare Pages /api/generate first
       try {
-        const exclude = state.deck.slice(0, 30).map(i => i.text);
         const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: 'topics', ...snap, exclude })
+          body: JSON.stringify({
+            action: 'topics',
+            lang: snap.lang,
+            category: snap.category,
+            domain: snap.domain,
+            level: snap.level,
+            count: 50,
+            exclude
+          })
         });
-        state.syncedBucketsThisSession.add(bucketKey);
-
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items) && data.items.length > 0) {
-            const clean = data.items
-              .map(it => (typeof it === 'string' ? it : it?.text || '').trim())
-              .map(t => t.replace(/^(Motion|Usul)\s*:\s*/i, ''))
-              .filter(t => t.length > 2)
-              .map(text => ({ domain: snap.domain, level: snap.level, text }));
-
-            if (clean.length > 0) {
-              const existingCache = getCachedBucketTopics(bucketKey);
-              const seenCache = new Set(existingCache.map(i => i.text.toLowerCase()));
-              const mergedCache = [...existingCache];
-              clean.forEach(item => {
-                if (!seenCache.has(item.text.toLowerCase())) {
-                  seenCache.add(item.text.toLowerCase());
-                  mergedCache.push(item);
-                }
-              });
-              saveCachedBucketTopics(bucketKey, mergedCache);
-
-              if (getBucketKey() === bucketKey) {
-                const activeSeen = new Set(state.deck.map(i => i.text.toLowerCase()));
-                let added = 0;
-                clean.forEach(item => {
-                  if (!activeSeen.has(item.text.toLowerCase())) {
-                    state.deck.push(item);
-                    added++;
-                  }
-                });
-                if (added > 0) {
-                  updateWheelMeta();
-                  renderWheelItems();
-                }
-              }
-            }
+            rawItems = data.items;
           }
         }
       } catch {
-        // Silent offline operation — zero error popups
-      } finally {
-        state.aiFetchingBuckets.delete(bucketKey);
-        setSyncBadge(false);
+        // Fallback to direct Gemini below
+      }
+
+      // 2. Fallback to direct Gemini endpoint (e.g. inside Gemini Canvas preview)
+      if (!rawItems) {
+        const direct = await callDirectGeminiJSON(buildDirectTopicsPrompt(snap, exclude), 2);
+        if (direct && Array.isArray(direct.items) && direct.items.length > 0) {
+          rawItems = direct.items;
+        }
+      }
+
+      state.aiFetchingBuckets.delete(bucketKey);
+
+      if (rawItems && rawItems.length > 0) {
+        const clean = rawItems
+          .map(it => (typeof it === 'string' ? it : it?.text || '').trim())
+          .map(t => t.replace(/^(Motion|Usul)\s*:\s*/i, ''))
+          .filter(t => t.length > 1)
+          .map(text => ({ domain: snap.domain, level: snap.level, text }));
+
+        const existingCache = getCachedBucketTopics(bucketKey);
+        const seenCache = new Set(existingCache.map(i => i.text.toLowerCase()));
+        const mergedCache = [...existingCache];
+        clean.forEach(item => {
+          if (!seenCache.has(item.text.toLowerCase())) {
+            seenCache.add(item.text.toLowerCase());
+            mergedCache.push(item);
+          }
+        });
+        saveCachedBucketTopics(bucketKey, mergedCache);
+
+        // Live-update wheel if user is still viewing this exact bucket or ALL of the same category & level
+        const sameCatLevel = state.mainCat === snap.lang && state.subCat === snap.category && state.level === snap.level;
+        const sameDomainOrAll = state.domain === snap.domain || state.domain === 'all';
+        if (sameCatLevel && sameDomainOrAll) {
+          const activeSeen = new Set(state.deck.map(i => i.text.toLowerCase()));
+          let added = 0;
+          clean.forEach(item => {
+            if (!activeSeen.has(item.text.toLowerCase())) {
+              activeSeen.add(item.text.toLowerCase());
+              state.deck.push(item);
+              added++;
+            }
+          });
+          if (added > 0) {
+            updateWheelMeta();
+            renderWheelItems();
+          }
+          setSyncBadge('ready');
+        }
+      } else {
+        if (getBucketKey() === bucketKey) {
+          setSyncBadge(cached.length >= 50 ? 'ready' : 'local');
+        }
       }
     }
 
-    // Domain + Level tailored offline guide generator (supports multiple fresh angles)
+    // Instant tailored offline guide (zero blank screen)
     function buildTailoredOfflineGuide(item, angleIdx = 0) {
       const isBM = state.mainCat === 'bm';
       const domain = item.domain || state.domain || 'all';
@@ -2801,7 +3101,7 @@
           everyday: ['mindful habits', 'urban livability', 'sustainability', 'work-life balance'],
           pop: ['media literacy', 'algorithmic bias', 'cultural identity', 'authenticity'],
           society: ['civic responsibility', 'social cohesion', 'inclusivity', 'intergenerational'],
-          all: ['nuanced', 'catalyst', 'pragmatic', 'perspective']
+          all: ['relatable', 'practical', 'perspective', 'turning point']
         },
         bm: {
           economy: ['literasi kewangan', 'daya saing', 'ekonomi mampan', 'pengguna bijak'],
@@ -2814,14 +3114,14 @@
         }
       };
 
-      const vocab = (vocabByDomain[isBM ? 'bm' : 'en'][domain] || vocabByDomain[isBM ? 'bm' : 'en'].all);
+      const vocab = vocabByDomain[isBM ? 'bm' : 'en'][domain] || vocabByDomain[isBM ? 'bm' : 'en'].all;
 
       if (state.subCat === 'debate') {
         const anglesBM = [
           {
             hook: `Usul "${item.text}" menguji keseimbangan antara manfaat segera dengan kesan jangka panjang terhadap masyarakat Malaysia.`,
             pro: [
-              'Menangani punca utama masalah secara proaktif dengan garis panduan yang jelas.',
+              'Menangani punca utama masalah secara proaktif dengan garis panduan yang jelas dan terukur.',
               'Melindungi kepentingan jangka panjang pelajar, keluarga, dan daya saing negara.'
             ],
             contra: [
@@ -2865,8 +3165,7 @@
             ]
           }
         ];
-        const pick = (isBM ? anglesBM : anglesEN)[angleIdx % 2];
-        return { ...pick, vocab };
+        return { ...(isBM ? anglesBM : anglesEN)[angleIdx % 2], vocab };
       }
 
       if (state.subCat === 'peribahasa') {
@@ -2894,26 +3193,25 @@
       if (state.subCat === 'word') {
         const angles = [
           {
-            hook: `Open your narrative or speech at the exact turning point where "${item.text}" changes what happens next.`,
+            hook: `Start with a relatable everyday moment where "${item.text}" unexpectedly changes your day or perspective.`,
             points: [
-              'Literal angle: Build a vivid scene anchored directly around the word.',
-              'Metaphorical angle: Use the word as a symbol of growth, tension, or discovery.',
-              'Personal reflection: Connect the word to a real moment anyone in the room can relate to.'
+              'Daily life story: Describe a real, funny, or memorable moment involving this word.',
+              'Deeper meaning: Connect this ordinary word to a bigger lesson about habits, relationships, or growth.',
+              'Quick takeaway: End with a sharp one-sentence reflection anyone in the room can relate to.'
             ]
           },
           {
-            hook: `Start with a sharp contrast—show what life looked like before "${item.text}", and how one moment shifted everything.`,
+            hook: `Open with a quick question to the audience about "${item.text}" before sharing your own honest story.`,
             points: [
-              'Hook the listener with two concrete sensory details (sound, light, or atmosphere).',
-              'Introduce a brief dilemma or unexpected twist tied to the prompt word.',
-              'Close with a memorable one-line takeaway that echoes the opening.'
+              'Set the scene in two sentences using clear everyday details.',
+              'Introduce a small problem or surprise tied directly to the prompt word.',
+              'Wrap up with what that moment taught you.'
             ]
           }
         ];
         return { ...angles[angleIdx % 2], vocab };
       }
 
-      // Standard Issues (EN / BM)
       const levelNoteEN = {
         spm: 'Use clear PEEL structure (Point, Elaboration, Malaysian Example, Link).',
         university: 'Analyze structural causes, stakeholder trade-offs, and policy implications.',
@@ -2967,42 +3265,70 @@
       return { ...(isBM ? anglesBM : anglesEN)[angleIdx % 2], vocab };
     }
 
-    async function fetchFreshAngleForGuide(item) {
+    async function fetchAIGuideForTopic(item, forceFresh = false) {
       if (!item || !item.text) return;
+      const isBM = state.mainCat === 'bm';
       const badge = document.getElementById('guide-ai-badge');
       badge.classList.add('loading');
-      badge.textContent = state.mainCat === 'bm' ? '◌ MENJANA SUDUT BAHARU...' : '◌ FETCHING FRESH ANGLE...';
+      badge.textContent = isBM ? '◌ MENJANA PANDUAN AI...' : '◌ GENERATING AI GUIDE...';
 
-      state.guideAngleIndex++;
+      let result = null;
+      const payload = {
+        action: 'guide',
+        lang: state.mainCat,
+        category: state.subCat,
+        domain: item.domain || state.domain,
+        level: state.level,
+        topic: item.text,
+        freshAngle: forceFresh
+      };
 
+      // 1. Try /api/generate first
       try {
         const res = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            mode: 'ideas',
-            lang: state.mainCat,
-            category: state.subCat,
-            domain: item.domain || state.domain,
-            level: state.level,
-            topic: item.text,
-            freshAngle: true
-          })
+          body: JSON.stringify(payload)
         });
         if (res.ok) {
           const data = await res.json();
-          if (data && (data.hook || data.points || data.pro)) {
-            saveCachedIdea(item.text, data);
-            renderGuideBody(data, false);
-            return;
-          }
+          if (data && (data.hook || data.points || data.pro)) result = data;
         }
       } catch {
-        // Offline fallback below
+        // Fallback to direct Gemini
       }
 
-      const offlineAngle = buildTailoredOfflineGuide(item, state.guideAngleIndex);
-      renderGuideBody(offlineAngle, true);
+      // 2. Direct Gemini fallback
+      if (!result) {
+        const langName = isBM ? 'Bahasa Melayu' : 'English';
+        const levelDesc = {
+          spm: 'Malaysian Secondary School (SPM / KSSM)',
+          university: 'University & Pre-University',
+          general: 'General Audience / Everyday Conversation'
+        }[state.level];
+
+        const schemaHint = state.subCat === 'debate'
+          ? `{"hook": "string", "pro": ["point 1", "point 2"], "contra": ["point 1", "point 2"], "vocab": ["term1", "term2", "term3", "term4"]}`
+          : `{"hook": "string", "points": ["point 1", "point 2", "point 3"], "vocab": ["term1", "term2", "term3", "term4"]}`;
+
+        const prompt = `You are a language & critical thinking coach. Write a concise, high-value guide in ${langName} for ${levelDesc} on the topic: "${item.text}".
+${forceFresh ? 'Provide a fresh, unexpected angle different from standard clichés.' : ''}
+Return ONLY valid JSON matching: ${schemaHint}`;
+
+        const direct = await callDirectGeminiJSON(prompt, 2);
+        if (direct && (direct.hook || direct.points || direct.pro)) result = direct;
+      }
+
+      // Only update UI if user is still looking at the same topic
+      if (!state.activeGuideItem || state.activeGuideItem.text !== item.text) return;
+
+      if (result) {
+        saveCachedGuide(item.text, result);
+        renderGuideBody(result, false);
+      } else {
+        if (forceFresh) state.guideAngleIndex++;
+        renderGuideBody(buildTailoredOfflineGuide(item, state.guideAngleIndex), true);
+      }
     }
 
     /* ==========================================================================
@@ -3063,7 +3389,7 @@
         backBtn.textContent = '[ ← KEMBALI ]';
         turnBtn.textContent = '🎲 GILIRAN';
         turnBtn.style.display = 'inline-flex';
-        heading.textContent = 'Modul Bahasa Melayu';
+        heading.textContent = 'Studio Bahasa Melayu';
         subheading.textContent = 'Pilih aras pembelajaran & mod aktiviti';
         levelWrap.style.display = 'flex';
         topLevelBar.style.display = 'inline-flex';
@@ -3071,7 +3397,7 @@
         [
           { sub: 'isu', num: '01', title: 'Isu Semasa', desc: 'Ekonomi, Pendidikan, Pelajar, Harian, Budaya Pop, Masyarakat' },
           { sub: 'peribahasa', num: '02', title: 'Peribahasa', desc: 'Ungkapan menarik & bina perenggan' },
-          { sub: 'debate', num: '03', title: 'Debat / Forum Remaja', desc: 'Usul spontan & arena skrin terbahagi' }
+          { sub: 'debate', num: '03', title: 'Debat / Forum Remaja', desc: 'Usul spontan & arena Kerajaan vs Pembangkang' }
         ].forEach(c => list.appendChild(createHubCard(c)));
       } else if (mainCat === 'en') {
         backBtn.textContent = '[ ← BACK ]';
@@ -3084,7 +3410,7 @@
 
         [
           { sub: 'isu', num: '01', title: 'Real-Life Issues', desc: 'Economy, Education, Student Life, Everyday, Pop Culture, Society' },
-          { sub: 'word', num: '02', title: 'Random Word', desc: 'Creative writing & impromptu speaking prompts' },
+          { sub: 'word', num: '02', title: 'Random Word', desc: 'Everyday vocabulary for speaking & writing' },
           { sub: 'debate', num: '03', title: 'Debate Arena', desc: 'Two-phase motion picker & split-screen scoreboard' }
         ].forEach(c => list.appendChild(createHubCard(c)));
       } else {
@@ -3154,14 +3480,24 @@
       });
 
       // Merge strictly isolated localStorage AI cache for this exact bucket
-      const cached = getCachedBucketTopics(getBucketKey());
       const seen = new Set(filtered.map(i => i.text.toLowerCase()));
-      cached.forEach(item => {
-        if (item && item.text && !seen.has(item.text.toLowerCase())) {
-          seen.add(item.text.toLowerCase());
-          filtered.push(item);
-        }
-      });
+      const mergeFromKey = (key) => {
+        getCachedBucketTopics(key).forEach(item => {
+          if (item && item.text && !seen.has(item.text.toLowerCase())) {
+            seen.add(item.text.toLowerCase());
+            filtered.push(item);
+          }
+        });
+      };
+
+      if (hasDomains && state.domain === 'all') {
+        mergeFromKey(getBucketKey(state.mainCat, state.subCat, 'all', state.level));
+        ['economy', 'education', 'student', 'everyday', 'pop', 'society'].forEach(dom => {
+          mergeFromKey(getBucketKey(state.mainCat, state.subCat, dom, state.level));
+        });
+      } else {
+        mergeFromKey(getBucketKey());
+      }
 
       // Shuffle copy so every session starts fresh
       const shuffled = [...filtered];
@@ -3186,7 +3522,6 @@
     function enterWheelMode(subCat) {
       state.subCat = subCat;
       state.domain = 'all';
-      state.spinCountInBucket = 0;
 
       const isBM = state.mainCat === 'bm';
       document.getElementById('btn-back-subtopics').textContent = isBM ? '[ ← KEMBALI ]' : '[ ← BACK ]';
@@ -3224,7 +3559,6 @@
         btn.addEventListener('click', () => {
           SoundFX.click();
           state.domain = d.id;
-          state.spinCountInBucket = 0;
           strip.querySelectorAll('.domain-chip').forEach(c => c.classList.remove('active'));
           btn.classList.add('active');
           loadWheelDeck(true);
@@ -3239,7 +3573,7 @@
 
       if (state.mainCat === 'turn') {
         const editBtn = document.createElement('button');
-        editBtn.className = 'btn';
+        editBtn.className = 'glass-btn';
         editBtn.textContent = state.subCat === 'number' ? '✎ EDIT RANGE' : '✎ EDIT LIST';
         editBtn.addEventListener('click', () => {
           SoundFX.click();
@@ -3264,7 +3598,7 @@
 
         if (state.fullTurnPool.length > state.deck.length) {
           const resetBtn = document.createElement('button');
-          resetBtn.className = 'btn';
+          resetBtn.className = 'glass-btn';
           resetBtn.textContent = '[ ↻ RESET POOL ]';
           resetBtn.addEventListener('click', () => {
             SoundFX.click();
@@ -3278,9 +3612,9 @@
 
       const isBM = state.mainCat === 'bm';
       const guideBtn = document.createElement('button');
-      guideBtn.className = 'btn';
+      guideBtn.className = 'glass-btn';
       guideBtn.textContent = state.subCat === 'debate'
-        ? (isBM ? '💡 ISI & PEMBUKA' : '💡 POINTS & HOOK')
+        ? (isBM ? '💡 ISI & HUJAH' : '💡 POINTS & HOOK')
         : (isBM ? '💡 PANDUAN & ISI' : '💡 GUIDE & IDEAS');
       guideBtn.addEventListener('click', () => {
         SoundFX.click();
@@ -3296,7 +3630,7 @@
 
       if (state.subCat === 'debate') {
         const enterArenaBtn = document.createElement('button');
-        enterArenaBtn.className = 'btn primary';
+        enterArenaBtn.className = 'glass-btn primary';
         enterArenaBtn.textContent = isBM ? '[ MULA DEBAT → ]' : '[ ENTER ARENA → ]';
         enterArenaBtn.addEventListener('click', () => {
           SoundFX.startChime();
@@ -3311,10 +3645,13 @@
       wheelOffset = 0;
       wheelVelocity = 0;
       lastTickIndex = 0;
-      setSyncBadge(false);
+
+      const cached = getCachedBucketTopics(getBucketKey());
+      setSyncBadge(cached.length >= 50 ? 'ready' : 'local');
+
       updateWheelMeta();
       renderWheelItems();
-      if (triggerAI) runSilentTopicExpansion(false);
+      if (triggerAI) runSilent50Expansion();
     }
 
     function getActiveItem() {
@@ -3366,7 +3703,7 @@
       const stepY = Math.min(window.innerHeight * 0.145, 92);
       const renderedIndices = new Set();
 
-      // Clean opacity & scale steps (ZERO CSS blur anywhere)
+      // Clean opacity & scale steps — ZERO CSS blur anywhere
       const opacitySteps = [1, 0.45, 0.20, 0.08];
       const scaleSteps = [1, 0.90, 0.80, 0.72];
 
@@ -3444,28 +3781,19 @@
     }
 
     function onWheelLanded() {
-      if (state.mainCat === 'turn') {
-        if (state.eliminateOnSpin && state.deck.length > 1) {
-          const len = state.deck.length;
-          const pickedIdx = ((Math.round(wheelOffset) % len) + len) % len;
-          setTimeout(() => {
-            if (state.deck.length > 1 && state.eliminateOnSpin) {
-              state.deck.splice(pickedIdx, 1);
-              wheelOffset = 0;
-              lastTickIndex = 0;
-              updateWheelMeta();
-              renderWheelItems();
-              renderWheelBottomControls();
-            }
-          }, 1050);
-        }
-        return;
-      }
-
-      // Every 5 spins, silently fetch fresh AI topics in background
-      state.spinCountInBucket++;
-      if (state.spinCountInBucket % 5 === 0) {
-        runSilentTopicExpansion(true);
+      if (state.mainCat === 'turn' && state.eliminateOnSpin && state.deck.length > 1) {
+        const len = state.deck.length;
+        const pickedIdx = ((Math.round(wheelOffset) % len) + len) % len;
+        setTimeout(() => {
+          if (state.deck.length > 1 && state.eliminateOnSpin) {
+            state.deck.splice(pickedIdx, 1);
+            wheelOffset = 0;
+            lastTickIndex = 0;
+            updateWheelMeta();
+            renderWheelItems();
+            renderWheelBottomControls();
+          }
+        }, 1050);
       }
     }
 
@@ -3531,7 +3859,7 @@
     }
 
     /* ==========================================================================
-       7. THREE-TIER SPLIT-SCREEN DEBATE ARENA (PHASE 2)
+       7. THREE-TIER SPLIT-SCREEN DEBATE ARENA (KERAJAAN vs PEMBANGKANG IN BM)
        ========================================================================== */
     function enterDebateArena(motionItem) {
       state.motion = motionItem || getActiveItem();
@@ -3550,13 +3878,13 @@
         winner: false
       };
 
-      document.getElementById('btn-debate-to-wheel').textContent = isBM ? '[ ← RODA ]' : '[ ← WHEEL ]';
+      document.getElementById('btn-debate-to-wheel').textContent = isBM ? '[ 🎡 RODA ]' : '[ 🎡 WHEEL ]';
       document.getElementById('btn-debate-turn').textContent = isBM ? '🎲 GILIRAN' : '🎲 TURN PICKER';
-      document.getElementById('team-a-role').textContent = isBM ? 'KERAJAAN' : 'PROPOSITION (PRO)';
-      document.getElementById('team-b-role').textContent = isBM ? 'PEMBANGKANG' : 'OPPOSITION (CONTRA)';
+      document.getElementById('team-a-role').textContent = isBM ? 'PIHAK KERAJAAN' : 'PROPOSITION (PRO)';
+      document.getElementById('team-b-role').textContent = isBM ? 'PIHAK PEMBANGKANG' : 'OPPOSITION (CONTRA)';
       document.getElementById('team-a-banner').textContent = isBM ? '👑 PEMENANG PUSINGAN' : '👑 ROUND WINNER';
       document.getElementById('team-b-banner').textContent = isBM ? '👑 PEMENANG PUSINGAN' : '👑 ROUND WINNER';
-      document.getElementById('btn-debate-guide').textContent = isBM ? '💡 ISI & PEMBUKA' : '💡 POINTS & HOOK';
+      document.getElementById('btn-debate-guide').textContent = isBM ? '💡 ISI & HUJAH' : '💡 POINTS & HOOK';
       document.getElementById('btn-debate-next').textContent = isBM ? '[ ↻ USUL BARU ]' : '[ ↻ NEW MOTION ]';
       document.getElementById('btn-swap-teams').textContent = isBM ? '[ ⇄ TUKAR ]' : '[ ⇄ SWAP ]';
 
@@ -3682,7 +4010,7 @@
     }
 
     /* ==========================================================================
-       8. GUIDE DRAWER & TURN PICKER MODALS
+       8. AUTOMATIC AI GUIDE DRAWER & TURN PICKER MODALS
        ========================================================================== */
     function openGuideDrawer(item) {
       if (!item) return;
@@ -3695,15 +4023,17 @@
         : 'GUIDE & IDEAS';
       document.getElementById('btn-guide-fresh').textContent = isBM
         ? '[ ↻ SUDUT BAHARU ]'
-        : '[ ↻ FRESH ANGLE ]';
+        : '[ ↻ NEW ANGLE ]';
       document.getElementById('guide-topic-headline').textContent = item.text;
       document.getElementById('modal-guide').classList.add('open');
 
-      const cached = getCachedIdea(item.text);
+      const cached = getCachedGuide(item.text);
       if (cached) {
         renderGuideBody(cached, false);
       } else {
+        // Show instant tailored guide immediately, then silently upgrade via AI
         renderGuideBody(buildTailoredOfflineGuide(item, 0), true);
+        fetchAIGuideForTopic(item, false);
       }
     }
 
@@ -3726,11 +4056,11 @@
             <div class="guide-hook-box">${escapeHTML(idea.hook || '')}</div>
           </div>
           <div class="guide-section">
-            <div class="guide-label">${isBM ? 'HUJAH PENCADANG (PRO)' : 'PROPOSITION (PRO)'}</div>
+            <div class="guide-label">${isBM ? 'HUJAH KERAJAAN' : 'PROPOSITION (PRO)'}</div>
             <ul class="guide-list">${(idea.pro || []).map(p => `<li>${escapeHTML(p)}</li>`).join('')}</ul>
           </div>
           <div class="guide-section">
-            <div class="guide-label">${isBM ? 'HUJAH PEMBANGKANG (CONTRA)' : 'OPPOSITION (CONTRA)'}</div>
+            <div class="guide-label">${isBM ? 'HUJAH PEMBANGKANG' : 'OPPOSITION (CONTRA)'}</div>
             <ul class="guide-list">${(idea.contra || []).map(c => `<li>${escapeHTML(c)}</li>`).join('')}</ul>
           </div>
         `;
@@ -4002,7 +4332,7 @@
       document.getElementById('btn-guide-fresh').addEventListener('click', () => {
         SoundFX.click();
         if (state.activeGuideItem) {
-          fetchFreshAngleForGuide(state.activeGuideItem);
+          fetchAIGuideForTopic(state.activeGuideItem, true);
         }
       });
 
