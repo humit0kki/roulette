@@ -1,6 +1,6 @@
 async function generateTopics(apiKey, theme = "food", existing = []) {
   const prompts = {
-    podcast: `Generate 100 fresh, light podcast topics in English or casual Manglish for Malaysian young adults. Mix relatable Malaysian moments, education, economics/personal finance, adulting, and culture. Keep each under 10 words.`,
+    podcast: `Generate 100 fresh, light podcast topics in English or casual Manglish for Malaysian young adults. Mix relatable Malaysian moments, education, economics/personal finance, adulting, students, study and culture. Keep each under 10 words.`,
     food: `Generate 100 Malaysian food or viral makan ideas (mix of local staples, mamak, kedai tomyam, viral cafes, fast food, desserts, or funny ones like "Masak Sendiri" / "Diet Dulu"). Keep each short (1-4 words).`,
     word: `Generate 100 everyday English single words that are interesting and versatile enough to be a theme for an essay, storytelling, or game (like "Movies", "Love", "Artist", "Experience", "Angry"). Mix common nouns, emotions, and life concepts. Avoid obscure, archaic, or overly academic words. Strictly 1 word per item.`
   };
