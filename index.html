@@ -3,36 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Roulette!</title>
+  <title>Roulette! — Language & Critical Thinking Studio</title>
+
+  <!-- PWA & iOS/iPadOS Standalone Metadata -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0d0d0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Roulette!" />
   <link rel="apple-touch-icon" href="/icon.png" />
+
+  <!-- Typography: Space Grotesk + Inter + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <style>
     /* ==========================================================================
-       DESIGN TOKENS & BASE RESET
+       1. DESIGN TOKENS & BASE RESET
        ========================================================================== */
     :root {
-      --bg: #0a0a0b;
-      --surface: rgba(255, 255, 255, 0.035);
-      --surface-hover: rgba(255, 255, 255, 0.08);
+      --bg: #0b0b0c;
+      --bg-elevated: #111113;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.085);
       --border: rgba(255, 255, 255, 0.12);
-      --border-bright: rgba(255, 255, 255, 0.30);
-      --accent: #eceae2;
-      --accent-text: #0a0a0b;
-      --text: #f4f3ee;
-      --text-dim: rgba(244, 243, 238, 0.56);
-      --text-muted: rgba(244, 243, 238, 0.34);
-      --error: #f87171;
+      --border-bright: rgba(255, 255, 255, 0.28);
+      --accent: #f1efe9;
+      --accent-text: #0b0b0c;
+      --text: #f5f4f0;
+      --text-dim: rgba(245, 244, 240, 0.62);
+      --text-muted: rgba(245, 244, 240, 0.38);
+      --danger: #f87171;
+      --success: #4ade80;
+      --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     *, *::before, *::after {
@@ -55,21 +64,9 @@
       -webkit-user-select: none;
     }
 
-    /* Subtle ambient radial glow on obsidian background */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(236, 234, 226, 0.045) 0%, transparent 52%),
-        radial-gradient(circle at 50% 100%, rgba(236, 234, 226, 0.025) 0%, transparent 48%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    button, textarea, input {
+    button, input, textarea {
       font-family: inherit;
-      color: var(--text);
+      color: inherit;
       background: none;
       border: none;
       outline: none;
@@ -80,7 +77,51 @@
     }
 
     /* ==========================================================================
-       SCREEN TRANSITIONS
+       2. AMBIENT MOTION GRAPHICS BACKGROUND
+       ========================================================================== */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(241, 239, 233, 0.065) 0%, transparent 55%),
+        radial-gradient(circle at 80% 110%, rgba(148, 163, 184, 0.05) 0%, transparent 50%);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.22;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb.orb-1 {
+      width: 420px;
+      height: 420px;
+      top: -120px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(241, 239, 233, 0.22), transparent 70%);
+    }
+
+    .ambient-orb.orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -140px;
+      right: -80px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.18), transparent 70%);
+      animation-delay: -5s;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 28px) scale(1.12); }
+    }
+
+    /* ==========================================================================
+       3. SCREEN SYSTEM & TRANSITIONS
        ========================================================================== */
     .screen {
       position: fixed;
@@ -92,39 +133,50 @@
       height: 100dvh;
       opacity: 0;
       pointer-events: none;
-      transform: scale(0.985);
-      transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.42s var(--ease), transform 0.42s var(--ease);
     }
 
     .screen.active {
       opacity: 1;
       pointer-events: auto;
-      transform: scale(1);
+      transform: translateY(0) scale(1);
+      z-index: 2;
+    }
+
+    .screen.exit-up {
+      opacity: 0;
+      transform: translateY(-28px) scale(0.96);
     }
 
     /* ==========================================================================
-       SHARED GLASS BUTTONS
+       4. SHARED INTERACTIVE BUTTONS & PILLS
        ========================================================================== */
     .glass-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
+      gap: 7px;
+      padding: 9px 14px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       font-family: var(--font-mono);
       font-size: 11px;
-      letter-spacing: 0.1em;
+      font-weight: 600;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       white-space: nowrap;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      color: var(--text);
+      transition: transform 0.22s var(--ease), background 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
     }
 
     .glass-btn:hover {
       background: var(--surface-hover);
       border-color: var(--border-bright);
+      transform: translateY(-1px);
     }
 
     .glass-btn:active {
@@ -136,154 +188,352 @@
       color: var(--accent-text);
       border-color: var(--accent);
       font-weight: 700;
-      box-shadow: 0 0 28px rgba(236, 234, 226, 0.14);
+      box-shadow: 0 0 28px rgba(241, 239, 233, 0.16);
     }
 
     .glass-btn.primary:hover {
-      box-shadow: 0 0 36px rgba(236, 234, 226, 0.24);
+      box-shadow: 0 4px 36px rgba(241, 239, 233, 0.28);
+      transform: translateY(-1.5px);
+    }
+
+    .glass-btn.icon-only {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      font-size: 14px;
     }
 
     .glass-btn:disabled {
-      opacity: 0.28;
+      opacity: 0.3;
       pointer-events: none;
     }
 
     /* ==========================================================================
-       1. START PAGE (LANDING SCREEN)
+       5. WELCOME PAGE (LANDING MOTION GRAPHIC)
        ========================================================================== */
-    #screen-start {
+    #screen-welcome {
       align-items: center;
       justify-content: center;
-      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
-      overflow-y: auto;
+      padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 24px);
     }
 
-    .landing-wrap {
-      width: min(100%, 400px);
+    .welcome-stage {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 32px;
-      margin: auto 0;
-    }
-
-    .landing-header {
+      justify-content: center;
       text-align: center;
+      width: min(100%, 460px);
+      padding: 40px 20px;
+    }
+
+    /* Orbital Ring Motion Graphic behind Wordmark */
+    .orbital-wrap {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: min(86vw, 390px);
+      height: min(86vw, 390px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .orbit-ring::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(241, 239, 233, 0.9);
+    }
+
+    .orbit-ring.ring-2 {
+      inset: 14%;
+      border: 1px dashed rgba(255, 255, 255, 0.11);
+      animation: spinSlow 18s linear infinite reverse;
+    }
+
+    .orbit-ring.ring-2::before {
+      width: 4px;
+      height: 4px;
+      background: rgba(241, 239, 233, 0.65);
+    }
+
+    .orbit-ring.ring-3 {
+      inset: 28%;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      animation: pulseRing 5s ease-in-out infinite;
+    }
+
+    .orbit-ring.ring-3::before { display: none; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(0.96); opacity: 0.4; }
+      50% { transform: scale(1.06); opacity: 0.95; }
+    }
+
+    .welcome-content {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .landing-title {
-      font-family: var(--font-sans);
-      font-size: clamp(42px, 11vw, 58px);
-      font-weight: 700;
-      letter-spacing: -0.045em;
-      line-height: 1;
-      color: var(--accent);
-    }
-
-    .landing-sub {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .category-stack {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .category-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 22px;
-      border-radius: 16px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
-      border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-      text-align: left;
-      transition: transform 0.2s var(--ease), border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .category-btn:hover {
-      border-color: var(--border-bright);
-      background: rgba(255, 255, 255, 0.075);
-      transform: translateY(-1px);
-    }
-
-    .category-btn:active {
-      transform: scale(0.985);
-    }
-
-    .category-left {
-      display: flex;
       align-items: center;
       gap: 16px;
     }
 
-    .category-num {
+    .welcome-badge {
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
     }
 
-    .category-name {
+    .welcome-title {
+      font-family: var(--font-display);
+      font-size: clamp(52px, 14vw, 76px);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 0.96;
+      color: var(--accent);
+      text-shadow: 0 12px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    .welcome-tagline {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    /* Prominent Tactile START Button with Shimmer */
+    .btn-start {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 18px 46px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: var(--text);
+      box-shadow: 0 0 40px rgba(241, 239, 233, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
     }
 
-    .category-arrow {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--text-dim);
-      transition: transform 0.2s var(--ease), color 0.2s ease;
+    .btn-start::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: skewX(-22deg);
+      animation: shimmer 3.4s ease-in-out infinite;
     }
 
-    .category-btn:hover .category-arrow {
-      transform: translateX(3px);
-      color: var(--accent);
+    @keyframes shimmer {
+      0%, 60% { left: -120%; }
+      100% { left: 150%; }
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 48px rgba(241, 239, 233, 0.34);
+    }
+
+    .btn-start:active {
+      transform: scale(0.95);
     }
 
     /* ==========================================================================
-       2. ROULETTE WHEEL SCREEN
+       6. CATEGORY HUB & SUB-MENU SCREENS
        ========================================================================== */
-    .top-bar {
-      position: relative;
-      z-index: 50;
+    .hub-header {
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
-      box-sizing: border-box;
-      padding: calc(env(safe-area-inset-top, 12px) + 14px) clamp(14px, 4vw, 28px) 12px;
+      padding: calc(var(--safe-top) + 14px) clamp(16px, 4vw, 28px) 12px;
       border-bottom: 1px solid var(--border);
-      background: #0d0d0d;
+      background: rgba(11, 11, 12, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 20;
     }
 
-    .top-btn {
-      flex-shrink: 0;
-      white-space: nowrap;
-      color: rgba(236, 234, 228, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.05);
-      padding: 7px 12px;
-      border-radius: 999px;
+    .hub-brand {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+
+    .hub-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px calc(var(--safe-bottom) + 28px);
+    }
+
+    .hub-container {
+      width: min(100%, 460px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .hub-section-label {
+      font-family: var(--font-mono);
       font-size: 11px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .hub-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 22px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.018) 100%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: left;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: transform 0.28s var(--ease), border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .screen.active .hub-card {
+      animation: cardReveal 0.48s var(--ease) forwards;
+    }
+
+    .screen.active .hub-card:nth-child(2) { animation-delay: 0.05s; }
+    .screen.active .hub-card:nth-child(3) { animation-delay: 0.12s; }
+    .screen.active .hub-card:nth-child(4) { animation-delay: 0.19s; }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hub-card:hover {
+      border-color: var(--border-bright);
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .hub-card:active {
+      transform: scale(0.97);
+    }
+
+    .hub-card-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .hub-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-top: 3px;
+    }
+
+    .hub-card-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .hub-card-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+
+    .hub-arrow {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--text-dim);
+      transition: transform 0.22s var(--ease), color 0.22s ease;
+    }
+
+    .hub-card:hover .hub-arrow {
+      transform: translateX(4px);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       7. 3D LIQUID-GLASS ROULETTE WHEEL SCREEN
+       ========================================================================== */
+    .top-bar {
+      position: relative;
+      z-index: 60;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: calc(var(--safe-top) + 12px) clamp(12px, 3vw, 24px) 12px;
+      border-bottom: 1px solid var(--border);
+      background: #0d0d0e;
+    }
+
+    .top-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .top-center {
@@ -292,10 +542,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 2px;
       text-align: center;
-      padding: 0 8px;
     }
 
     .top-title {
@@ -304,8 +551,11 @@
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
+      color: var(--accent);
       white-space: nowrap;
-      color: #eceae4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .idx-counter {
@@ -313,13 +563,70 @@
       font-size: 10px;
       letter-spacing: 0.12em;
       color: var(--text-dim);
-      white-space: nowrap;
-      transition: opacity 0.2s ease;
     }
 
-    .idx-counter.hidden {
-      opacity: 0;
-      pointer-events: none;
+    /* Domain Filter Strip / Turn Picker Controls */
+    .sub-toolbar {
+      position: relative;
+      z-index: 55;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px clamp(12px, 3vw, 24px);
+      background: rgba(13, 13, 14, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .sub-toolbar::-webkit-scrollbar { display: none; }
+
+    .sub-toolbar.hidden { display: none; }
+
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      transition: all 0.2s var(--ease);
+    }
+
+    .filter-chip:hover {
+      border-color: var(--border-bright);
+      color: var(--text);
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+
+    .toggle-pill input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
     }
 
     /* 3D Wheel Stage */
@@ -337,128 +644,54 @@
       justify-content: center;
     }
 
-    .wheel-stage:active {
-      cursor: grabbing;
-    }
+    .wheel-stage:active { cursor: grabbing; }
 
-    /* Top & Bottom Obsidian Vignette (Confined to Drum Stage Only) */
+    /* Vignette strictly confined to wheel-stage */
     .wheel-stage::before,
     .wheel-stage::after {
       content: '';
       position: absolute;
       left: 0;
       right: 0;
-      height: 18%;
+      height: 20%;
       pointer-events: none;
       z-index: 10;
     }
 
     .wheel-stage::before {
       top: 0;
-      background: linear-gradient(to bottom, #0d0d0d 0%, rgba(13, 13, 13, 0) 100%);
+      background: linear-gradient(to bottom, var(--bg) 0%, rgba(11, 11, 12, 0) 100%);
     }
 
     .wheel-stage::after {
       bottom: 0;
-      background: linear-gradient(to top, #0d0d0d 0%, rgba(13, 13, 13, 0) 100%);
+      background: linear-gradient(to top, var(--bg) 0%, rgba(11, 11, 12, 0) 100%);
     }
 
-    /* ==========================================================================
-       STATIC LIQUID-GLASS MAGNIFYING LENS
-       - Strictly NO backdrop-filter: blur() so center text is 100% RAZOR SHARP
-       - 100% STATIC: NO motion, NO rotation, NO wobble, NO floating animation
-       ========================================================================== */
+    /* Static Frosted Liquid-Glass Center Pill */
     .glass-lens {
       position: absolute;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: min(92vw, 660px);
-      height: 86px;
+      width: min(92vw, 680px);
+      height: 92px;
       border-radius: 999px;
       background: linear-gradient(
         180deg,
-        rgba(236, 234, 226, 0.075) 0%,
-        rgba(255, 255, 255, 0.01) 50%,
-        rgba(236, 234, 226, 0.045) 100%
+        rgba(241, 239, 233, 0.085) 0%,
+        rgba(255, 255, 255, 0.015) 50%,
+        rgba(241, 239, 233, 0.05) 100%
       );
-      border: 1px solid rgba(236, 234, 226, 0.34);
+      border: 1px solid rgba(241, 239, 233, 0.32);
       box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.42),
-        inset 0 -1px 2px rgba(255, 255, 255, 0.14),
-        0 16px 48px rgba(0, 0, 0, 0.85);
+        inset 0 1px 1px rgba(255, 255, 255, 0.4),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+        0 18px 48px rgba(0, 0, 0, 0.82);
       pointer-events: none;
       z-index: 15;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    /* Static Specular Rim Curves */
-    .glass-lens::before,
-    .glass-lens::after {
-      content: '';
-      position: absolute;
-      top: 13px;
-      bottom: 13px;
-      width: 14px;
-      pointer-events: none;
-    }
-
-    .glass-lens::before {
-      left: 10px;
-      border-left: 2px solid rgba(236, 234, 226, 0.42);
-      border-radius: 999px 0 0 999px;
-      box-shadow: inset 3px 0 6px -2px rgba(255, 255, 255, 0.18);
-    }
-
-    .glass-lens::after {
-      right: 10px;
-      border-right: 2px solid rgba(236, 234, 226, 0.42);
-      border-radius: 0 999px 999px 0;
-      box-shadow: inset -3px 0 6px -2px rgba(255, 255, 255, 0.18);
-    }
-
-    /* Lens Overlay Text (Loading / Error) */
-    .lens-message {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--accent);
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .lens-message.visible {
-      opacity: 1;
-    }
-
-    .lens-message.pulsing {
-      animation: breath 1.5s ease-in-out infinite;
-    }
-
-    @keyframes breath {
-      0%, 100% { opacity: 0.3; }
-      50% { opacity: 1; }
-    }
-
-    /* Retry Button below lens (only visible on fetch failure) */
-    .retry-wrap {
-      position: absolute;
-      left: 50%;
-      top: calc(50% + 64px);
-      transform: translateX(-50%);
-      z-index: 18;
-      display: none;
-    }
-
-    .retry-wrap.visible {
-      display: block;
-    }
-
-    /* 3D Wheel Track & Virtualized Items */
     .wheel-track {
       position: relative;
       width: 100%;
@@ -471,68 +704,372 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: min(78vw, 560px);
+      width: min(80vw, 580px);
       text-align: center;
-      padding: 0 16px;
+      padding: 0 18px;
       font-family: var(--font-sans);
-      font-size: clamp(17px, 4.2vw, 23px);
+      font-size: clamp(16px, 3.8vw, 22px);
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.28;
       letter-spacing: -0.02em;
       color: var(--text);
       will-change: transform, opacity, filter;
-      transform-origin: center center;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    /* Bottom HUD */
+    /* Bottom HUD for Wheel */
     .bottom-bar {
       position: relative;
-      z-index: 50;
+      z-index: 60;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      padding: 14px 16px calc(env(safe-area-inset-bottom, 16px) + 20px);
+      padding: 12px 16px calc(var(--safe-bottom) + 16px);
       border-top: 1px solid var(--border);
-      background: #0d0d0d;
+      background: #0d0d0e;
+    }
+
+    .bottom-actions-row {
+      width: min(100%, 480px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
     }
 
     .spin-btn {
-      width: min(100%, 320px);
-      padding: 14px 24px;
+      flex: 1;
+      max-width: 260px;
+      padding: 14px 20px;
       font-size: 13px;
       letter-spacing: 0.2em;
     }
 
     .status-line {
-      min-height: 14px;
       font-family: var(--font-mono);
       font-size: 10px;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       color: var(--text-muted);
       text-transform: uppercase;
-      text-align: center;
     }
 
     /* ==========================================================================
-       3. MODALS (CUSTOMIZE LIST & NUMBER RANGE)
+       8. SPLIT-SCREEN DEBATE ARENA
+       ========================================================================== */
+    #screen-debate {
+      background: #0b0b0c;
+    }
+
+    .debate-top-bar {
+      position: relative;
+      z-index: 60;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: calc(var(--safe-top) + 10px) clamp(12px, 3vw, 20px) 10px;
+      background: rgba(11, 11, 12, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timer-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      min-width: 48px;
+      text-align: center;
+      color: var(--accent);
+    }
+
+    .timer-display.warning {
+      color: var(--danger);
+      animation: pulseWarn 0.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .timer-mini-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .timer-mini-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .timer-mini-btn:active { transform: scale(0.94); }
+    .timer-mini-btn.active { background: var(--accent); color: var(--accent-text); }
+
+    /* Split-Screen Arena Container */
+    .debate-arena {
+      position: relative;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    @media (max-width: 680px) and (orientation: portrait) {
+      .debate-arena {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+
+    .team-half {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 18px calc(var(--safe-bottom) + 18px);
+      transition: background-color 0.45s var(--ease), color 0.35s ease;
+      overflow: hidden;
+    }
+
+    /* Subtle separation line */
+    .team-half.team-a {
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    @media (max-width: 680px) and (orientation: portrait) {
+      .team-half.team-a {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        padding-bottom: 64px;
+      }
+      .team-half.team-b {
+        padding-top: 64px;
+      }
+    }
+
+    .team-role-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.72;
+      margin-bottom: 6px;
+    }
+
+    .team-name-input {
+      width: min(100%, 220px);
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .team-name-input:hover,
+    .team-name-input:focus {
+      border-color: currentColor;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .score-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: auto 0;
+    }
+
+    .score-value {
+      font-family: var(--font-display);
+      font-size: clamp(68px, 14vw, 124px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      transition: transform 0.22s var(--ease);
+    }
+
+    .score-value.pop {
+      transform: scale(1.16);
+    }
+
+    .score-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.18s var(--ease), background 0.18s ease;
+    }
+
+    .score-btn:hover { background: rgba(255, 255, 255, 0.24); transform: translateY(-1px); }
+    .score-btn:active { transform: scale(0.92); }
+
+    /* Custom Color Picker Swatches per Team */
+    .color-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+    }
+
+    .swatch-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.18s var(--ease), border-color 0.18s ease;
+    }
+
+    .swatch-btn:hover { transform: scale(1.18); }
+    .swatch-btn.active { border-color: #ffffff; transform: scale(1.15); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); }
+
+    .swatch-custom-wrap {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ef4444);
+      cursor: pointer;
+    }
+
+    .swatch-custom-wrap input[type="color"] {
+      position: absolute;
+      inset: -6px;
+      width: 34px;
+      height: 34px;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Center Floating Motion / Usul Glass Pill Card */
+    .motion-floating-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      width: min(92vw, 440px);
+      padding: 16px 18px;
+      border-radius: 22px;
+      background: rgba(14, 14, 16, 0.84);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (min-width: 681px) {
+      .motion-floating-card {
+        top: 18px;
+        transform: translate(-50%, 0);
+        width: min(88vw, 520px);
+      }
+      .team-half {
+        padding-top: 190px;
+      }
+    }
+
+    .motion-domain-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .motion-text {
+      font-family: var(--font-display);
+      font-size: clamp(14px, 2.4vw, 18px);
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .motion-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       9. MODALS & DRAWERS (PROMPT SHEET, CUSTOMIZE, WINNER OVERLAY)
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.82);
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.24s ease;
+      transition: opacity 0.26s ease;
     }
 
     .modal-backdrop.open {
@@ -548,23 +1085,21 @@
     }
 
     .modal-sheet {
-      width: min(100%, 460px);
-      max-height: 86dvh;
+      width: min(100%, 540px);
+      max-height: 85dvh;
       display: flex;
       flex-direction: column;
       border-radius: 24px 24px 0 0;
-      background: #111113;
+      background: #121215;
       border: 1px solid var(--border-bright);
-      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.9);
-      transform: translateY(20px);
-      transition: transform 0.28s var(--ease);
+      box-shadow: 0 -16px 56px rgba(0, 0, 0, 0.9);
+      transform: translateY(24px);
+      transition: transform 0.3s var(--ease);
       overflow: hidden;
     }
 
     @media (min-width: 640px) {
-      .modal-sheet {
-        border-radius: 24px;
-      }
+      .modal-sheet { border-radius: 24px; }
     }
 
     .modal-backdrop.open .modal-sheet {
@@ -590,102 +1125,100 @@
 
     .modal-body {
       padding: 18px 20px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .modal-hint {
+    .prompt-block {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    .prompt-label {
       font-family: var(--font-mono);
       font-size: 10px;
-      letter-spacing: 0.12em;
-      color: var(--text-dim);
+      font-weight: 700;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .prompt-hook {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .prompt-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prompt-list li {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--text-dim);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .prompt-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    .vocab-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .vocab-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
 
     .modal-textarea {
       width: 100%;
-      min-height: 220px;
-      max-height: 45dvh;
+      min-height: 200px;
       padding: 14px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
-      font-family: var(--font-sans);
       font-size: 14px;
-      line-height: 1.65;
+      line-height: 1.6;
       color: var(--text);
       resize: vertical;
       user-select: text;
       -webkit-user-select: text;
     }
 
-    .modal-textarea:focus {
-      border-color: var(--border-bright);
-    }
-
-    /* Range Modal Specifics */
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    @media (min-width: 420px) {
-      .preset-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .preset-btn {
-      padding: 11px 10px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--text);
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    }
-
-    .preset-btn:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-bright);
-    }
-
-    .preset-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    .range-inputs {
+    .range-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: var(--text-dim);
-      text-transform: uppercase;
     }
 
     .range-input {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       font-family: var(--font-mono);
       font-size: 16px;
@@ -693,483 +1226,746 @@
       color: var(--text);
       user-select: text;
       -webkit-user-select: text;
-      transition: border-color 0.2s ease;
-    }
-
-    .range-input:focus {
-      border-color: var(--border-bright);
-    }
-
-    .range-error {
-      min-height: 16px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--error);
     }
 
     .modal-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 10px;
-      padding: 14px 20px max(18px, env(safe-area-inset-bottom));
+      padding: 14px 20px calc(var(--safe-bottom) + 16px);
       border-top: 1px solid var(--border);
     }
 
-    .modal-footer.end {
-      justify-content: flex-end;
+    /* Winner Celebration Banner */
+    .winner-card {
+      width: min(92vw, 420px);
+      padding: 32px 24px;
+      border-radius: 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.85);
+      transform: scale(0.92);
+      transition: transform 0.35s var(--ease);
+    }
+
+    .modal-backdrop.open .winner-card {
+      transform: scale(1);
+    }
+
+    .winner-crown {
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .winner-name {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .winner-score {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      opacity: 0.85;
     }
   </style>
 </head>
 <body>
 
+  <!-- Ambient Background Motion Graphics -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
   <!-- ========================================================================
-       1. START PAGE (LANDING SCREEN)
+       1. WELCOME PAGE (MOTION GRAPHIC + START)
        ======================================================================== -->
-  <section id="screen-start" class="screen active">
-    <div class="landing-wrap">
-      <header class="landing-header">
-        <h1 class="landing-title">Roulette!</h1>
-        <p class="landing-sub">SELECT A CATEGORY</p>
-      </header>
+  <section id="screen-welcome" class="screen active">
+    <div class="welcome-stage">
+      <div class="orbital-wrap" aria-hidden="true">
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring ring-2"></div>
+        <div class="orbit-ring ring-3"></div>
+      </div>
 
-      <nav class="category-stack" aria-label="Select Category">
-        <button class="category-btn" data-theme="podcast">
-          <span class="category-left">
-            <span class="category-num">01</span>
-            <span class="category-name">PODCAST</span>
-          </span>
-          <span class="category-arrow">→</span>
+      <div class="welcome-content">
+        <div class="welcome-badge">KSSM • SPM • MUET</div>
+        <h1 class="welcome-title">Roulette!</h1>
+        <p class="welcome-tagline">LANGUAGE &amp; CRITICAL THINKING STUDIO</p>
+        <button id="btn-start" class="btn-start">
+          <span>START</span>
+          <span>→</span>
         </button>
-
-        <button class="category-btn" data-theme="food">
-          <span class="category-left">
-            <span class="category-num">02</span>
-            <span class="category-name">FOOD</span>
-          </span>
-          <span class="category-arrow">→</span>
-        </button>
-
-        <button class="category-btn" data-theme="word">
-          <span class="category-left">
-            <span class="category-num">03</span>
-            <span class="category-name">RANDOM WORD</span>
-          </span>
-          <span class="category-arrow">→</span>
-        </button>
-
-        <button class="category-btn" data-theme="number">
-          <span class="category-left">
-            <span class="category-num">04</span>
-            <span class="category-name">NUMBER</span>
-          </span>
-          <span class="category-arrow">→</span>
-        </button>
-
-        <button class="category-btn" data-theme="custom">
-          <span class="category-left">
-            <span class="category-num">05</span>
-            <span class="category-name">CUSTOM</span>
-          </span>
-          <span class="category-arrow">→</span>
-        </button>
-      </nav>
+      </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       2. ROULETTE WHEEL SCREEN
+       2. MAIN CATEGORY HUB (3 CATEGORIES)
+       ======================================================================== -->
+  <section id="screen-hub" class="screen">
+    <header class="hub-header">
+      <div class="hub-brand">Roulette!</div>
+      <div class="top-bar-group">
+        <button class="glass-btn icon-only btn-sound-toggle" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <main class="hub-body">
+      <div class="hub-container">
+        <div class="hub-section-label">SELECT STUDIO MODE</div>
+
+        <button class="hub-card" data-main="bm">
+          <div class="hub-card-left">
+            <span class="hub-num">01</span>
+            <div>
+              <div class="hub-card-title">BAHASA MELAYU</div>
+              <div class="hub-card-sub">Isu Semasa • Peribahasa • Debat</div>
+            </div>
+          </div>
+          <span class="hub-arrow">→</span>
+        </button>
+
+        <button class="hub-card" data-main="en">
+          <div class="hub-card-left">
+            <span class="hub-num">02</span>
+            <div>
+              <div class="hub-card-title">ENGLISH</div>
+              <div class="hub-card-sub">Real-Life Issues • Random Word • Debate Arena</div>
+            </div>
+          </div>
+          <span class="hub-arrow">→</span>
+        </button>
+
+        <button class="hub-card" data-main="turn">
+          <div class="hub-card-left">
+            <span class="hub-num">03</span>
+            <div>
+              <div class="hub-card-title">GILIRAN / TURN PICKER</div>
+              <div class="hub-card-sub">By Number • Custom List</div>
+            </div>
+          </div>
+          <span class="hub-arrow">→</span>
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ========================================================================
+       3. SUB-MENU SCREEN (DYNAMICALLY POPULATED)
+       ======================================================================== -->
+  <section id="screen-sub" class="screen">
+    <header class="hub-header">
+      <button id="btn-sub-back" class="glass-btn">[ ← BACK ]</button>
+      <div id="sub-header-title" class="top-title">BAHASA MELAYU</div>
+      <button class="glass-btn icon-only btn-sound-toggle" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+    </header>
+
+    <main class="hub-body">
+      <div id="sub-cards-container" class="hub-container"></div>
+    </main>
+  </section>
+
+  <!-- ========================================================================
+       4. 3D LIQUID-GLASS ROULETTE WHEEL SCREEN
        ======================================================================== -->
   <section id="screen-wheel" class="screen">
     <header class="top-bar">
-      <button id="btn-back" class="glass-btn top-btn">[ ← BACK ]</button>
+      <div class="top-bar-group">
+        <button id="btn-wheel-back" class="glass-btn">[ ← BACK ]</button>
+      </div>
 
       <div class="top-center">
-        <div id="wheel-title" class="top-title">PODCAST</div>
-        <div id="idx-counter" class="idx-counter hidden">IDX 01/12</div>
+        <div id="wheel-title" class="top-title">ISU SEMASA</div>
+        <div id="idx-counter" class="idx-counter">01/18</div>
       </div>
 
-      <button id="btn-action" class="glass-btn top-btn">[ + CUSTOMIZE ]</button>
+      <div class="top-bar-group">
+        <button class="glass-btn icon-only btn-sound-toggle" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-wheel-right" class="glass-btn">💡 PROMPT</button>
+      </div>
     </header>
 
+    <!-- Domain Filter Bar (for Isu Semasa / Real-Life Issues) OR Turn Picker Controls -->
+    <div id="wheel-sub-toolbar" class="sub-toolbar hidden"></div>
+
     <div id="wheel-stage" class="wheel-stage">
-      <!-- 100% Static, Crystal-Clear Liquid-Glass Magnifying Lens -->
-      <div class="glass-lens" aria-hidden="true">
-        <span id="lens-message" class="lens-message"></span>
-      </div>
-
-      <!-- Minimal Retry Button (Only shown on fetch failure) -->
-      <div id="retry-wrap" class="retry-wrap">
-        <button id="btn-retry" class="glass-btn">[ RETRY ]</button>
-      </div>
-
+      <div class="glass-lens" aria-hidden="true"></div>
       <div id="wheel-track" class="wheel-track"></div>
     </div>
 
     <footer class="bottom-bar">
-      <button id="btn-spin" class="glass-btn primary spin-btn">[ SPIN ]</button>
-      <div class="status-line">DRAG, SCROLL, OR PRESS SPIN</div>
+      <div class="bottom-actions-row">
+        <button id="btn-ai-refresh" class="glass-btn" style="display:none;">✨ AI REFRESH</button>
+        <button id="btn-spin" class="glass-btn primary spin-btn">[ SPIN ]</button>
+        <button id="btn-prompt-drawer" class="glass-btn" style="display:none;">💡 IDEA</button>
+      </div>
+      <div id="wheel-status" class="status-line">DRAG, SCROLL, OR PRESS SPIN</div>
     </footer>
   </section>
 
   <!-- ========================================================================
-       3. CUSTOMIZE LIST MODAL
+       5. INTERACTIVE SPLIT-SCREEN DEBATE ARENA
        ======================================================================== -->
-  <div id="modal-customize" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-customize-title">
+  <section id="screen-debate" class="screen">
+    <header class="debate-top-bar">
+      <div class="top-bar-group">
+        <button id="btn-debate-back" class="glass-btn">[ ← BACK ]</button>
+        <span id="debate-mode-label" class="top-title" style="margin-left:4px;">DEBATE ARENA</span>
+      </div>
+
+      <div class="timer-cluster">
+        <button class="timer-mini-btn" data-preset="60">1m</button>
+        <button class="timer-mini-btn active" data-preset="120">2m</button>
+        <button class="timer-mini-btn" data-preset="180">3m</button>
+        <span id="debate-timer-display" class="timer-display">02:00</span>
+        <button id="btn-timer-toggle" class="timer-mini-btn active">▶</button>
+        <button id="btn-timer-reset" class="timer-mini-btn">↺</button>
+      </div>
+
+      <div class="top-bar-group">
+        <button class="glass-btn icon-only btn-sound-toggle" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-debate-prompt" class="glass-btn">💡 PROMPT &amp; ISI</button>
+      </div>
+    </header>
+
+    <div class="debate-arena">
+      <!-- Floating Motion / Usul Pill Card -->
+      <div class="motion-floating-card">
+        <span id="debate-domain-tag" class="motion-domain-tag">PENDIDIKAN</span>
+        <div id="debate-motion-text" class="motion-text" title="Tap for Prompt & Points">
+          Loading motion...
+        </div>
+        <div class="motion-actions">
+          <button id="btn-spin-motion" class="glass-btn primary" style="padding:7px 14px;">🎲 SPIN USUL</button>
+          <button id="btn-swap-sides" class="glass-btn" style="padding:7px 12px;">⇄ SWAP</button>
+          <button id="btn-declare-winner" class="glass-btn" style="padding:7px 12px;">🏆 WINNER</button>
+        </div>
+      </div>
+
+      <!-- Team A Half -->
+      <div id="team-a-half" class="team-half team-a">
+        <div style="text-align:center;">
+          <div id="team-a-role" class="team-role-badge">PRO / PENCADANG</div>
+          <input id="team-a-name" class="team-name-input" type="text" value="TEAM A" aria-label="Team A Name" />
+        </div>
+
+        <div class="score-center">
+          <div id="team-a-score" class="score-value">0</div>
+          <div class="score-controls">
+            <button class="score-btn" data-team="a" data-delta="-1">−</button>
+            <button class="score-btn" data-team="a" data-delta="1">+</button>
+          </div>
+        </div>
+
+        <div class="color-strip" data-team="a">
+          <button class="swatch-btn" data-color="#1e3a8a" style="background:#1e3a8a;" aria-label="Cobalt"></button>
+          <button class="swatch-btn" data-color="#7f1d1d" style="background:#7f1d1d;" aria-label="Crimson"></button>
+          <button class="swatch-btn" data-color="#064e3b" style="background:#064e3b;" aria-label="Emerald"></button>
+          <button class="swatch-btn" data-color="#78350f" style="background:#78350f;" aria-label="Amber"></button>
+          <button class="swatch-btn" data-color="#4c1d95" style="background:#4c1d95;" aria-label="Violet"></button>
+          <button class="swatch-btn" data-color="#1f2937" style="background:#1f2937;" aria-label="Slate"></button>
+          <label class="swatch-custom-wrap" title="Custom Color">
+            <input type="color" class="custom-color-input" data-team="a" value="#1e3a8a" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Team B Half -->
+      <div id="team-b-half" class="team-half team-b">
+        <div style="text-align:center;">
+          <div id="team-b-role" class="team-role-badge">CONTRA / PEMBANGKANG</div>
+          <input id="team-b-name" class="team-name-input" type="text" value="TEAM B" aria-label="Team B Name" />
+        </div>
+
+        <div class="score-center">
+          <div id="team-b-score" class="score-value">0</div>
+          <div class="score-controls">
+            <button class="score-btn" data-team="b" data-delta="-1">−</button>
+            <button class="score-btn" data-team="b" data-delta="1">+</button>
+          </div>
+        </div>
+
+        <div class="color-strip" data-team="b">
+          <button class="swatch-btn" data-color="#7f1d1d" style="background:#7f1d1d;" aria-label="Crimson"></button>
+          <button class="swatch-btn" data-color="#1e3a8a" style="background:#1e3a8a;" aria-label="Cobalt"></button>
+          <button class="swatch-btn" data-color="#064e3b" style="background:#064e3b;" aria-label="Emerald"></button>
+          <button class="swatch-btn" data-color="#78350f" style="background:#78350f;" aria-label="Amber"></button>
+          <button class="swatch-btn" data-color="#4c1d95" style="background:#4c1d95;" aria-label="Violet"></button>
+          <button class="swatch-btn" data-color="#1f2937" style="background:#1f2937;" aria-label="Slate"></button>
+          <label class="swatch-custom-wrap" title="Custom Color">
+            <input type="color" class="custom-color-input" data-team="b" value="#7f1d1d" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       6. MODALS: PROMPT & POINTS DRAWER, CUSTOMIZE, NUMBER RANGE, WINNER
+       ======================================================================== -->
+  <div id="modal-prompt" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div id="modal-customize-title" class="modal-title">CUSTOMIZE LIST</div>
-        <button id="btn-customize-close" class="glass-btn top-btn">× CLOSE</button>
+        <div id="prompt-modal-title" class="modal-title">PROMPT PEMBUKA &amp; IDEA</div>
+        <button id="btn-prompt-close" class="glass-btn">× CLOSE</button>
+      </div>
+      <div id="prompt-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-custom" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">CUSTOM LIST (ONE PER LINE)</div>
+        <button id="btn-custom-close" class="glass-btn">× CLOSE</button>
       </div>
       <div class="modal-body">
-        <div class="modal-hint">ENTER ONE ITEM PER LINE</div>
-        <textarea id="modal-textarea" class="modal-textarea" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+        <textarea id="custom-textarea" class="modal-textarea" placeholder="Ali&#10;Siti&#10;Mei Ling&#10;Ravi"></textarea>
       </div>
       <div class="modal-footer">
-        <button id="btn-customize-clear" class="glass-btn top-btn">CLEAR</button>
-        <button id="btn-customize-save" class="glass-btn primary" style="padding:10px 24px;">SAVE LIST</button>
+        <button id="btn-custom-clear" class="glass-btn">CLEAR</button>
+        <button id="btn-custom-save" class="glass-btn primary">SAVE LIST</button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================================
-       4. NUMBER RANGE MODAL
-       ======================================================================== -->
-  <div id="modal-range" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-range-title">
+  <div id="modal-number" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div id="modal-range-title" class="modal-title">NUMBER RANGE</div>
-        <button id="btn-range-close" class="glass-btn top-btn">× CLOSE</button>
+        <div class="modal-title">NUMBER RANGE (GILIRAN)</div>
+        <button id="btn-number-close" class="glass-btn">× CLOSE</button>
       </div>
       <div class="modal-body">
-        <div class="modal-hint">QUICK PRESETS</div>
-        <div class="preset-grid">
-          <button class="preset-btn" data-min="1" data-max="10">1–10</button>
-          <button class="preset-btn" data-min="1" data-max="20">1–20</button>
-          <button class="preset-btn" data-min="1" data-max="50">1–50</button>
-          <button class="preset-btn" data-min="1" data-max="100">1–100</button>
-        </div>
-
-        <div class="modal-hint" style="margin-top: 4px;">CUSTOM RANGE (MAX 1,000 ITEMS)</div>
-        <div class="range-inputs">
-          <div class="field-group">
-            <label for="input-range-min" class="field-label">FROM</label>
-            <input id="input-range-min" class="range-input" type="number" inputmode="numeric" value="1" />
+        <div class="range-row">
+          <div>
+            <div class="prompt-label">MIN</div>
+            <input id="num-min" class="range-input" type="number" value="1" />
           </div>
-          <div class="field-group">
-            <label for="input-range-max" class="field-label">TO</label>
-            <input id="input-range-max" class="range-input" type="number" inputmode="numeric" value="10" />
+          <div>
+            <div class="prompt-label">MAX (UP TO 500)</div>
+            <input id="num-max" class="range-input" type="number" value="35" />
           </div>
         </div>
-        <div id="range-error" class="range-error" aria-live="polite"></div>
       </div>
-      <div class="modal-footer end">
-        <button id="btn-range-apply" class="glass-btn primary" style="padding:10px 26px;">[ APPLY ]</button>
+      <div class="modal-footer">
+        <button id="btn-number-apply" class="glass-btn primary">APPLY RANGE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-winner" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="winner-card" class="winner-card">
+      <div class="winner-crown">🏆</div>
+      <div id="winner-subtitle" class="team-role-badge">DEBATE WINNER</div>
+      <div id="winner-name" class="winner-name">TEAM A</div>
+      <div id="winner-score" class="winner-score">3 — 1</div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button id="btn-winner-close" class="glass-btn">CLOSE</button>
+        <button id="btn-winner-next" class="glass-btn primary">NEXT ROUND →</button>
       </div>
     </div>
   </div>
 
   <script>
-    /* ========================================================================
-       CONFIG & STATE
-       ======================================================================== */
-    const CUSTOM_STORAGE_KEY = 'roulette_custom_items_v1';
-    const MAX_NUMBER_ITEMS = 1000;
+    /* ==========================================================================
+       1. PROFESSIONAL WEB AUDIO API SOUND FX ENGINE (ZERO EXTERNAL FILES)
+       ========================================================================== */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
 
-    const THEMES = {
-      podcast: { label: 'PODCAST',     mode: 'dynamic' },
-      food:    { label: 'FOOD',        mode: 'dynamic' },
-      word:    { label: 'RANDOM WORD', mode: 'dynamic' },
-      number:  { label: 'NUMBER',      mode: 'number'  },
-      custom:  { label: 'CUSTOM',      mode: 'custom'  }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        document.querySelectorAll('.btn-sound-toggle').forEach(btn => {
+          btn.textContent = this.enabled ? '🔊' : '🔇';
+        });
+        if (this.enabled) this.playClick();
+      },
+
+      // Warm harmonic glass chord + airy sweep for START button
+      playStart() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = [261.63, 329.63, 392.0, 523.25];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+          gain.gain.linearRampToValueAtTime(0.055, now + idx * 0.045 + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.045 + 0.75);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.8);
+        });
+      },
+
+      // Crisp minimal tactile mechanical click
+      playClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(720, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.028);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.032);
+      },
+
+      // Subtle muted wooden/glass wheel tick
+      playTick(speed = 1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const baseFreq = Math.min(980, 460 + Math.abs(speed) * 45);
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.022);
+        gain.gain.setValueAtTime(0.048, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.026);
+      },
+
+      // Clean two-tone confirmation chime
+      playLock() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.001, now + i * 0.08);
+          gain.gain.linearRampToValueAtTime(0.06, now + i * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.42);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.45);
+        });
+      },
+
+      // Gentle double-pulse at 10s left
+      playWarn() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [0, 0.16].forEach(offset => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now + offset);
+          gain.gain.setValueAtTime(0.05, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.12);
+        });
+      },
+
+      // Soft chime at 00:00
+      playFinish() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [659.25, 523.25, 392.0].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          gain.gain.setValueAtTime(0.065, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.55);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.6);
+        });
+      }
     };
 
-    // Tracks previously seen items per dynamic theme in this session to avoid duplicates
-    const sessionHistory = {
-      podcast: [],
-      food: [],
-      word: []
+    /* ==========================================================================
+       2. CURATED KSSM CONTENT DATABASE (BM & ENGLISH)
+       ========================================================================== */
+    const DB = {
+      bm_isu: [
+        { title: 'Budaya Tanpa Tunai (e-Dompet) dalam Kalangan Remaja', domain: 'Ekonomi', hook: 'Adakah penggunaan e-dompet membuatkan remaja lebih bijak mengurus wang atau lebih mudah boros?', points: ['Transaksi pantas tanpa tunai memudahkan urusan harian di kantin dan kedai.', 'Risiko perbelanjaan impulsif kerana tidak terasa kehilangan wang fizikal.', 'Pentingnya literasi kewangan dan penetapan bajet mingguan.'], vocab: ['transaksi nirtunai', 'literasi kewangan', 'berhemah'] },
+        { title: 'Penggunaan AI (seperti ChatGPT) dalam Tugasan Sekolah', domain: 'Pendidikan', hook: 'Di manakah garisan antara menggunakan AI sebagai alat bantu belajar dengan meniru hasil kerja?', points: ['AI membantu menjana rangka idea dan menerangkan konsep sukar.', 'Kebergantungan melampau melemahkan kemahiran berfikir secara kritis.', 'Etika akademik dan semakan fakta amat diperlukan oleh pelajar.'], vocab: ['kecerdasan buatan', 'integriti akademik', 'kritis'] },
+        { title: 'Tekanan Pencapaian Akademik & Kesihatan Mental Pelajar', domain: 'Pelajar & Belajar', hook: 'Mengapakah ramai pelajar cemerlang masih mengalami tekanan emosi menjelang peperiksaan?', points: ['Harapan tinggi daripada ibu bapa dan perbandingan di media sosial.', 'Kepentingan pengurusan masa, rehat yang cukup, dan aktiviti riadah.', 'Peranan kaunselor sekolah serta sokongan rakan sebaya.'], vocab: ['kesejahteraan emosi', 'daya tahan', 'keseimbangan'] },
+        { title: 'Fenomena "Healing" dan Pengurusan Stres Generasi Z', domain: 'Isu Harian', hook: 'Adakah trend "healing" benar-benar merawat stres atau sekadar alasan untuk berbelanja?', points: ['Keperluan ruang rehat minda selepas rutin harian yang padat.', 'Cara "healing" kos rendah seperti bersenam, membaca, atau meluangkan masa bersama keluarga.', 'Mengelakkan pembaziran demi mengejar kandungan media sosial.'], vocab: ['terapi minda', 'gaya hidup sihat', 'sederhana'] },
+        { title: 'Pengaruh Pempengaruh (Influencer) terhadap Gaya Hidup Remaja', domain: 'Budaya Pop', hook: 'Sejauh manakah pempengaruh media sosial membentuk cara remaja berfikir dan berbelanja?', points: ['Pempengaruh positif mampu menyebarkan ilmu, motivasi, dan kesedaran sosial.', 'Budaya meniru gaya hidup mewah boleh membawa kepada tekanan kewangan.', 'Remaja perlu bersikap selektif dan menilai kesahihan sesuatu kandungan.'], vocab: ['pempengaruh', 'budaya hedonisme', 'celik media'] },
+        { title: 'Kelestarian Bahasa Melayu dalam Era Media Sosial', domain: 'Budaya & Masyarakat', hook: 'Adakah penggunaan bahasa rojak di TikTok dan WhatsApp mengancam maruah Bahasa Kebangsaan?', points: ['Bahasa slanga memudahkan komunikasi santai tetapi merosakkan tatabahasa rasmi.', 'Peranan pencipta kandungan tempatan memartabatkan bahasa yang indah.', 'Keseimbangan antara bahasa santai harian dengan bahasa baku di sekolah.'], vocab: ['bahasa rojak', 'jati diri', 'memartabatkan'] },
+        { title: 'Kerja Sambilan & Ekonomi Gig dalam Kalangan Lepasan SPM', domain: 'Ekonomi', hook: 'Wajarkah lepasan SPM terus bekerja dalam ekonomi gig berbanding menyambung pengajian tinggi?', points: ['Menjana pendapatan awal dan melatih kemahiran komunikasi dunia sebenar.', 'Risiko ketiadaan jaminan kerjaya jangka panjang dan caruman simpanan.', 'Pilihan TVET dan pengajian separuh masa sebagai jalan tengah.'], vocab: ['ekonomi gig', 'kemahiran vokasional', 'masa depan'] },
+        { title: 'Pengangkutan Awam vs Kenderaan Persendirian di Bandar', domain: 'Isu Harian', hook: 'Apakah punca utama rakyat masih memilih memandu sendiri walaupun MRT dan bas tersedia?', points: ['Isu kesalinghubungan batu pertama dan terakhir (first-last mile).', 'Kesesakan lalu lintas menjejaskan produktiviti dan kualiti udara.', 'Penambahbaikan kekerapan bas pengantara dan laluan pejalan kaki.'], vocab: ['kesalinghubungan', 'karbon rendah', 'infrastruktur'] },
+        { title: 'Pembelajaran Berasaskan Projek (PBL) vs Peperiksaan Bertulis', domain: 'Pendidikan', hook: 'Adakah peperiksaan bertulis masih relevan untuk mengukur potensi sebenar seorang pelajar?', points: ['Projek berkumpulan mengasah kreativiti, kepimpinan, dan penyelesaian masalah.', 'Peperiksaan bertulis pula menyediakan piawaian penilaian yang objektif.', 'Gabungan kedua-duanya melahirkan pelajar yang holistik.'], vocab: ['holistik', 'pentaksiran', 'inovatif'] },
+        { title: 'Amalan Membaca Buku Fizikal dalam Dunia Video Pendek', domain: 'Pelajar & Belajar', hook: 'Bagaimana video pendek berdurasi 30 saat mengubah daya tumpuan pelajar hari ini?', points: ['Video pendek mengurangkan kesabaran untuk membaca teks panjang.', 'Buku fizikal melatih imaginasi, kosa kata, dan fokus mendalam.', 'Strategi membina tabiat membaca 15 minit sehari sebelum tidur.'], vocab: ['daya tumpuan', 'ilmu pengetahuan', 'tabiat'] },
+        { title: 'K-Pop, Anime & Budaya Global: Identiti atau Ancaman?', domain: 'Budaya Pop', hook: 'Bolehkah remaja meminati budaya pop antarabangsa sambil mengekalkan identiti tempatan?', points: ['Pendedahan kepada bahasa asing, seni muzik, dan kreativiti global.', 'Risiko melupakan warisan seni tradisional tempatan jika tidak diseimbangkan.', 'Menggabungkan elemen moden untuk mempromosikan budaya Malaysia.'], vocab: ['globalisasi', 'warisan budaya', 'identiti'] },
+        { title: 'Semangat Kejiranan di Kawasan Perumahan Moden', domain: 'Budaya & Masyarakat', hook: 'Mengapakah jiran di pangsapuri moden hari ini jarang mengenali antara satu sama lain?', points: ['Kesibukan kerjaya dan kebergantungan kepada komunikasi dalam talian.', 'Kepentingan semangat kejiranan semasa kecemasan dan keselamatan komuniti.', 'Peranan aktiviti gotong-royong, rumah terbuka, dan kumpulan komuniti.'], vocab: ['muafakat', 'komuniti', 'silaturahim'] },
+        { title: 'Kos Sara Hidup & Tabiat Berjimat Cermat Pelajar', domain: 'Ekonomi', hook: 'Bagaimanakah pelajar sekolah menengah boleh mula memupuk tabiat menabung walaupun duit belanja terhad?', points: ['Membezakan antara keperluan harian dengan kehendak sementara.', 'Membawa bekal dari rumah dapat menjimatkan perbelanjaan mingguan.', 'Menabung secara konsisten melatih disiplin kewangan sejak awal.'], vocab: ['inflasi', 'keperluan', 'disiplin kewangan'] },
+        { title: 'Isu Buli Siber dalam Kalangan Remaja', domain: 'Isu Harian', hook: 'Mengapakah komen negatif di media sosial sering meninggalkan kesan lebih mendalam daripada yang disangka?', points: ['Identiti tanpa nama membuatkan pembuli rasa berani menghina orang lain.', 'Kesan psikologi termasuk kemurungan dan hilang keyakinan diri.', 'Tanggungjawab warganet mengamalkan empati dan melaporkan akaun toksik.'], vocab: ['buli siber', 'empati', 'etika digital'] },
+        { title: 'Kepentingan Kemahiran Pengucapan Awam di Sekolah', domain: 'Pelajar & Belajar', hook: 'Mengapakah ramai pelajar bijak tetapi masih gementar apabila diminta bercakap di hadapan kelas?', points: ['Takut melakukan kesilapan atau diejek oleh rakan sebaya.', 'Pengucapan awam penting untuk temu duga biasiswa dan kerjaya masa depan.', 'Latihan berkumpulan, forum remaja, dan debat membina keyakinan secara berperingkat.'], vocab: ['keyakinan diri', 'petah berbicara', 'kredibiliti'] },
+        { title: 'Pemakanan Seimbang vs Makanan Tular (Viral Food)', domain: 'Isu Harian', hook: 'Adakah makanan tular yang tinggi gula dan keju membahayakan kesihatan generasi muda?', points: ['Pemasaran media sosial menarik remaja mencuba makanan tinggi kalori.', 'Risiko obesiti dan diabetes pada usia muda semakin meningkat.', 'Kepentingan kesederhanaan dan menyemak label nutrisi.'], vocab: ['nutrisi', 'obesiti', 'kesedaran kesihatan'] },
+        { title: 'Peranan Sukan dan Kokurikulum dalam Membina Kepimpinan', domain: 'Pendidikan', hook: 'Apakah nilai kehidupan yang dipelajari di padang sukan yang tidak diajar di dalam buku teks?', points: ['Semangat berpasukan, menerima kekalahan dengan matang, dan disiplin masa.', 'Membina jaringan persahabatan merentas kaum dan latar belakang.', 'Keseimbangan antara kecemerlangan akademik dengan kecergasan fizikal.'], vocab: ['perpaduan', 'semangat kesukanan', 'kepimpinan'] },
+        { title: 'Pelancongan Domestik & Pemuliharaan Alam Sekitar', domain: 'Budaya & Masyarakat', hook: 'Bagaimanakah kita boleh mempromosikan lokasi pelancongan tempatan tanpa merosakkan alam semula jadi?', points: ['Pelancongan domestik merancakkan ekonomi peniaga kecil tempatan.', 'Sikap membuang sampah merata-rata mencemarkan pantai dan hutan lipur.', 'Mengamalkan ekopelancongan dan pelancongan bertanggungjawab.'], vocab: ['ekopelancongan', 'kelestarian', 'khazanah alam'] }
+      ],
+
+      en_issues: [
+        { title: 'Cashless Society: Convenience or Overspending Trap?', domain: 'Economy', hook: 'Does paying with QR codes and e-wallets make teenagers lose track of how much they really spend?', points: ['Instant digital payments reduce hassle and support modern small businesses.', 'Lack of physical cash creates a psychological disconnect from spending.', 'Tracking apps and weekly spending caps help build smart financial habits.'], vocab: ['financial literacy', 'impulse buying', 'cashless economy'] },
+        { title: 'AI Tools in Homework: Smart Tutor or Shortcut?', domain: 'Education', hook: 'Where should schools draw the line between using AI to brainstorm and letting AI write the essay?', points: ['AI can simplify complex topics and provide instant feedback for self-study.', 'Over-reliance weakens critical thinking and original writing voice.', 'Students must learn ethical prompting and fact-checking skills.'], vocab: ['academic integrity', 'critical thinking', 'assistive tool'] },
+        { title: 'Burnout & Academic Pressure Among High Schoolers', domain: 'Student & Study', hook: 'Why do so many capable students feel exhausted even before entering university?', points: ['Constant comparison on social media and heavy exam expectations.', 'Sleep deprivation directly harms memory retention and emotional balance.', 'Healthy study routines, hobbies, and open conversations prevent burnout.'], vocab: ['burnout', 'mental resilience', 'work-life balance'] },
+        { title: 'Short-Form Videos and Shrinking Attention Spans', domain: 'Pop Culture', hook: 'Has scrolling 30-second videos made it harder for students to focus on a single chapter of a book?', points: ['Algorithmic feeds train the brain to crave constant instant dopamine.', 'Deep focus is essential for exam essays, reading comprehension, and problem-solving.', 'Setting screen-time boundaries helps restore patience and concentration.'], vocab: ['attention span', 'dopamine loop', 'digital detox'] },
+        { title: 'Cancel Culture vs Accountability Online', domain: 'Cultural & Society', hook: 'When someone makes a mistake online, does public shaming help them grow or cause lasting harm?', points: ['Online communities can hold public figures accountable for harmful behavior.', 'Mob mentality often escalates into cyberbullying without context.', 'Constructive criticism and room for apology foster healthier digital spaces.'], vocab: ['accountability', 'empathy', 'digital citizenship'] },
+        { title: 'Side Hustles & Gig Work for Young Adults', domain: 'Economy', hook: 'Should students focus 100% on grades, or start building income skills early?', points: ['Part-time work teaches time management, communication, and independence.', 'Poorly balanced side hustles can negatively affect academic performance.', 'Digital skills like design, tutoring, or coding offer flexible experience.'], vocab: ['entrepreneurship', 'gig economy', 'time management'] },
+        { title: 'Are School Uniforms Outdated or Essential?', domain: 'Education', hook: 'Do school uniforms truly promote equality, or do they limit student self-expression?', points: ['Uniforms reduce peer pressure over expensive clothing brands.', 'They save morning decision fatigue and build a sense of belonging.', 'Students can still express individuality through co-curriculars and creativity.'], vocab: ['inclusivity', 'self-expression', 'discipline'] },
+        { title: 'Mamak Culture: Why Malaysians Bond Over Late-Night Food', domain: 'Cultural & Society', hook: 'What makes a simple mamak stall one of the strongest symbols of Malaysian unity?', points: ['Accessible, affordable spaces where all backgrounds gather comfortably.', 'Encourages face-to-face conversation away from formal environments.', 'Balancing late-night social culture with healthy eating habits.'], vocab: ['social cohesion', 'multicultural', 'community'] },
+        { title: 'Influencer Marketing & Teenage Spending Habits', domain: 'Pop Culture', hook: 'Do teenagers buy trending products because they need them, or because of FOMO?', points: ['Influencers make product recommendations feel personal and trustworthy.', 'Hidden sponsorships can mislead young consumers into unnecessary spending.', 'Media literacy helps students distinguish genuine reviews from paid ads.'], vocab: ['consumerism', 'FOMO', 'media literacy'] },
+        { title: 'Public Transport vs Car Dependency in Malaysian Cities', domain: 'Everyday Issues', hook: 'What would convince more Malaysians to take the MRT or bus instead of driving every day?', points: ['Reliable feeder buses and shaded walkways solve first-and-last-mile gaps.', 'Less traffic congestion lowers stress and urban carbon emissions.', 'Changing mindsets starts with making public transit punctual and safe.'], vocab: ['infrastructure', 'sustainability', 'urban mobility'] },
+        { title: 'Group Projects: Teamwork Skill or Unfair Burden?', domain: 'Student & Study', hook: 'Why does almost every group assignment end up with one person doing most of the work?', points: ['Clear role division and peer evaluation prevent free-riding.', 'Learning to manage different personalities prepares students for real workplaces.', 'Communication and accountability are just as important as the final grade.'], vocab: ['collaboration', 'accountability', 'leadership'] },
+        { title: 'Fast Fashion vs Thrifting (Bundle) Culture', domain: 'Everyday Issues', hook: 'Why has thrifting become cool among Gen Z, and does it actually help the planet?', points: ['Fast fashion creates massive textile waste and environmental pollution.', 'Thrifting offers affordable, unique style while extending garment lifecycles.', 'Conscious buying means choosing quality over constant trend-chasing.'], vocab: ['fast fashion', 'eco-conscious', 'circular economy'] },
+        { title: 'Should Financial Literacy Be a Mandatory School Subject?', domain: 'Education', hook: 'We learn algebra and trigonometry—why don’t we learn taxes, budgeting, and loans in school?', points: ['Many young adults fall into debt due to lack of basic money knowledge.', 'Practical lessons on saving, compounding, and scams empower graduates.', 'Integrating real-world math makes classroom learning immediately useful.'], vocab: ['practical skills', 'budgeting', 'empowerment'] },
+        { title: 'Gaming: Waste of Time or Modern Social Sport?', domain: 'Pop Culture', hook: 'Can competitive gaming build real teamwork and strategy, or does it isolate teenagers?', points: ['Esports requires fast decision-making, communication, and strategic planning.', 'Excessive gaming disrupts sleep, physical exercise, and study routines.', 'Moderation turns gaming into a healthy hobby rather than an addiction.'], vocab: ['moderation', 'strategic thinking', 'esports'] },
+        { title: 'Preserving Local Heritage in a Globalised World', domain: 'Cultural & Society', hook: 'How can young Malaysians keep traditional arts, food, and dialects alive today?', points: ['Modern storytelling on YouTube and TikTok can revive interest in heritage.', 'Traditional languages carry unique wisdom and family history.', 'Blending heritage with modern design makes culture relevant to youth.'], vocab: ['heritage', 'globalisation', 'cultural identity'] },
+        { title: 'The Pressure to Always Look "Productive" Online', domain: 'Student & Study', hook: 'Does watching "Study With Me" videos motivate you, or make you feel guilty for resting?', points: ['Curated study vlogs can inspire better organization and aesthetic notes.', 'Toxic productivity makes rest feel like laziness rather than recovery.', 'True effectiveness comes from smart focus, not just long hours.'], vocab: ['toxic productivity', 'mindfulness', 'self-care'] },
+        { title: 'Food Waste at Buffets and School Canteens', domain: 'Everyday Issues', hook: 'Why do we still throw away tonnes of edible food while food prices keep rising?', points: ['Taking more than we can finish stems from habit and lack of awareness.', 'Composting and food-rescue apps help redirect surplus food to those in need.', 'Small personal habits—like finishing your plate—create collective impact.'], vocab: ['food security', 'sustainability', 'mindful consumption'] },
+        { title: 'Rising Cost of Living: What Young People Should Know', domain: 'Economy', hook: 'How does inflation affect a high school student’s daily life right now?', points: ['Higher prices for food, transport, and stationery stretch family budgets.', 'Understanding needs versus wants builds resilience early in life.', 'Developing valuable skills increases future earning potential.'], vocab: ['inflation', 'cost of living', 'resilience'] }
+      ],
+
+      bm_peribahasa: [
+        { title: 'Bagai aur dengan tebing', domain: 'Peribahasa', hook: 'Maksud: Hidup saling membantu dan bekerjasama antara satu sama lain.', points: ['Sesuai untuk karangan bertemakan semangat kejiranan dan perpaduan kaum.', 'Contoh pembuka: "Keharmonian masyarakat majmuk di Malaysia hanya dapat dikekalkan apabila rakyat hidup bagai aur dengan tebing."', 'Boleh digandingkan dengan isu gotong-royong atau bantuan bencana.'], vocab: ['kerjasama', 'muafakat', 'harmoni'] },
+        { title: 'Melentur buluh biarlah dari rebungnya', domain: 'Peribahasa', hook: 'Maksud: Mendidik anak hendaklah dilakukan sejak kecil lagi.', points: ['Sangat sesuai untuk tema peranan ibu bapa, disiplin, dan tabiat membaca.', 'Contoh pembuka: "Pembentukan sahsiah remaja bermula di rumah kerana melentur buluh biarlah dari rebungnya."', 'Kaitkan dengan amalan menabung atau penggunaan gajet secara berhemah.'], vocab: ['didikan awal', 'sahsiah', 'teladan'] },
+        { title: 'Di mana ada kemahuan, di situ ada jalan', domain: 'Peribahasa', hook: 'Maksud: Jika seseorang mempunyai azam yang kuat, pasti ada cara untuk berjaya.', points: ['Sesuai untuk tema motivasi pelajar, usahawan muda, dan kejayaan akademik.', 'Contoh pembuka: "Kekangan kewangan bukan penghalang kejayaan kerana di mana ada kemahuan, di situ ada jalan."', 'Gunakan dalam perenggan isi mengenai usaha gigih mengatasi cabaran.'], vocab: ['iltizam', 'kegigihan', 'kejayaan'] },
+        { title: 'Sediakan payung sebelum hujan', domain: 'Peribahasa', hook: 'Maksud: Berwaspada dan membuat persediaan awal sebelum ditimpa kesusahan.', points: ['Sesuai untuk tema menabung, kesihatan, dan persediaan menghadapi peperiksaan.', 'Contoh pembuka: "Amalan menabung sejak bangku sekolah menepati pepatah sediakan payung sebelum hujan."', 'Boleh juga digunakan untuk isu keselamatan siber dan bencana alam.'], vocab: ['persediaan awal', 'berwaspada', 'langkah pencegahan'] },
+        { title: 'Seperti katak di bawah tempurung', domain: 'Peribahasa', hook: 'Maksud: Orang yang cetek pengetahuan kerana tidak mengambil tahu perkembangan luar.', points: ['Sesuai untuk tema kepentingan membaca, teknologi maklumat, dan isu semasa.', 'Contoh pembuka: "Pelajar yang mengabaikan perkembangan dunia luar ibarat katak di bawah tempurung."', 'Bandingkan dengan pelajar yang aktif meneroka ilmu baharu.'], vocab: ['berfikiran terbuka', 'cakna', 'wawasan'] },
+        { title: 'Bulat air kerana pembetung, bulat manusia kerana muafakat', domain: 'Peribahasa', hook: 'Maksud: Kata sepakat dicapai melalui perbincangan dan permuafakatan.', points: ['Sesuai untuk tema perpaduan negara, kerja berpasukan, dan kepimpinan.', 'Contoh pembuka: "Kejayaan sesebuah organisasi berpaksikan perpaduan, bak kata pepatah bulat air kerana pembetung, bulat manusia kerana muafakat."', 'Kaitkan dengan aktiviti kokurikulum di sekolah.'], vocab: ['permuafakatan', 'kesepakatan', 'sinergi'] },
+        { title: 'Genggam bara api biar sampai jadi arang', domain: 'Peribahasa', hook: 'Maksud: Melakukan sesuatu pekerjaan yang sukar dengan sabar sehingga berjaya.', points: ['Sesuai untuk tema ketabahan menghadapi peperiksaan SPM atau latihan sukan.', 'Contoh pembuka: "Usaha yang separuh jalan tidak akan membuahkan hasil; sebaliknya kita harus menggenggam bara api biar sampai jadi arang."', 'Tekankan kepentingan konsistensi dalam belajar.'], vocab: ['istiqamah', 'cekalkan hati', 'ketabahan'] },
+        { title: 'Hujan emas di negeri orang, hujan batu di negeri sendiri', domain: 'Peribahasa', hook: 'Maksud: Walau bagaimana mewah pun negara luar, negara sendiri tetap lebih baik.', points: ['Sesuai untuk tema patriotisme, pelancongan domestik, dan jati diri.', 'Contoh pembuka: "Semangat cinta akan tanah air mengajar kita bahawa hujan emas di negeri orang, hujan batu di negeri sendiri, lebih baik di negeri sendiri."', 'Boleh dikaitkan dengan sumbangan graduan pulang berbakti.'], vocab: ['patriotisme', 'tanah air', 'jati diri'] },
+        { title: 'Kalau tidak dipecahkan ruyung, manakan dapat sagunya', domain: 'Peribahasa', hook: 'Maksud: Tidak akan tercapai cita-cita tanpa usaha yang bersungguh-sungguh.', points: ['Sesuai untuk karangan kecemerlangan akademik dan kerjaya.', 'Contoh pembuka: "Tiada jalan pintas menuju kejayaan kerana kalau tidak dipecahkan ruyung, manakan dapat sagunya."', 'Kaitkan dengan disiplin mengulang kaji pelajaran.'], vocab: ['usaha gigih', 'pengorbanan', 'kecemerlangan'] },
+        { title: 'Tak lapuk dek hujan, tak lekang dek panas', domain: 'Peribahasa', hook: 'Maksud: Adat atau warisan yang kekal utuh dan tidak berubah ditelan zaman.', points: ['Sesuai untuk tema pemuliharaan warisan budaya, bahasa Melayu, dan permainan tradisional.', 'Contoh pembuka: "Seni warisan bangsa perlu dipelihara agar kekal tak lapuk dek hujan, tak lekang dek panas."', 'Cadangkan penggunaan media digital untuk mempopularkan budaya tempatan.'], vocab: ['warisan', 'kelestarian', 'khazanah'] },
+        { title: 'Sudah terhantuk baru tengadah', domain: 'Peribahasa', hook: 'Maksud: Baru sedar atau menyesal selepas ditimpa musibah.', points: ['Sesuai untuk tema keselamatan jalan raya, kesihatan, dan penipuan dalam talian (scam).', 'Contoh pembuka: "Masyarakat tidak seharusnya bersikap sudah terhantuk baru tengadah dalam menjaga keselamatan data peribadi."', 'Tekankan pentingnya tindakan pencegahan sebelum terlambat.'], vocab: ['penyesalan', 'kealpaan', 'kesedaran'] },
+        { title: 'Ukur baju di badan sendiri', domain: 'Peribahasa', hook: 'Maksud: Berbelanja atau bertindak mengikut kemampuan diri sendiri.', points: ['Sesuai untuk tema pengurusan kewangan, kos sara hidup, dan budaya meniru gaya mewah.', 'Contoh pembuka: "Dalam menghadapi kos sara hidup yang meningkat, pengguna bijak sentiasa mengukur baju di badan sendiri."', 'Kaitkan dengan mengelakkan hutang tidak perlu.'], vocab: ['berhemat', 'kemampuan', 'realistik'] }
+      ],
+
+      en_words: [
+        { title: 'Midnight', domain: 'Creative Writing', hook: 'Start a story where an unexpected phone call arrives at exactly 12:00 AM.', points: ['Use sensory details: silence, streetlamp glow, ticking clock.', 'Create immediate tension—who is calling and why now?', 'End the opening paragraph with a turning-point question.'], vocab: ['eerie', 'silhouetted', 'anticipation'] },
+        { title: 'Nostalgia', domain: 'Narrative', hook: 'Describe an ordinary object (an old bus ticket, a faded jersey) that brings back a vivid memory.', points: ['Contrast the present moment with the warmth of the past.', 'Focus on one specific smell, sound, or taste tied to that memory.', 'Reflect on how that moment shaped who you are today.'], vocab: ['bittersweet', 'reminisce', 'lingering'] },
+        { title: 'Resilience', domain: 'Reflective', hook: 'Write about a time when a plan completely fell apart—and what happened next.', points: ['Show the exact moment of failure honestly without exaggerating.', 'Highlight the small step that helped rebuild momentum.', 'Conclude with a lesson applicable to everyday student life.'], vocab: ['perseverance', 'setback', 'steadfast'] },
+        { title: 'Crossroads', domain: 'Descriptive', hook: 'A character stands at a literal or figurative crossroads with five minutes to decide.', points: ['Weigh two contrasting paths: safety vs ambition.', 'Use pacing—short sentences to build urgency.', 'Reveal what the character values most through their choice.'], vocab: ['dilemma', 'decisive', 'uncharted'] },
+        { title: 'Echo', domain: 'Creative Writing', hook: 'Words spoken years ago suddenly come back to matter in a crucial moment.', points: ['Open with a short piece of dialogue remembered from childhood.', 'Show how its meaning changes once the narrator grows older.', 'Tie the ending back to the opening quote for a circular structure.'], vocab: ['resonate', 'unforgettable', 'profound'] },
+        { title: 'Ambition', domain: 'Reflective', hook: 'When does healthy ambition turn into unhealthy obsession?', points: ['Describe a character chasing a dream relentlessly.', 'Introduce a moment where they realize what they might be sacrificing.', 'Explore balance between striving high and staying grounded.'], vocab: ['relentless', 'aspiration', 'grounded'] },
+        { title: 'Silence', domain: 'Narrative', hook: 'Sometimes the loudest thing in a crowded room is complete silence.', points: ['Set the scene right before an important announcement or exam result.', 'Describe body language: tapping fingers, avoided eye contact.', 'Break the silence with a single decisive action.'], vocab: ['deafening', 'tension', 'unspoken'] },
+        { title: 'Horizon', domain: 'Descriptive', hook: 'Capture the feeling of looking out over a new city or the sea on the morning of a fresh start.', points: ['Paint the sky using vivid color metaphors.', 'Connect the wide landscape to internal hope or nervousness.', 'Close with a forward-looking sentence.'], vocab: ['expansive', 'promising', 'dawn'] },
+        { title: 'Spark', domain: 'Creative Writing', hook: 'One small, accidental discovery changes an ordinary school day forever.', points: ['Begin with a mundane routine to create contrast.', 'Introduce the "spark"—a hidden note, a strange sound, or a bold idea.', 'Show the ripple effect on the protagonist.'], vocab: ['ignite', 'curiosity', 'catalyst'] },
+        { title: 'Perspective', domain: 'Reflective', hook: 'Tell a brief event where misunderstanding someone taught you to look closer.', points: ['Show the first impression clearly.', 'Reveal the hidden backstory that flips the situation.', 'Reflect on empathy in daily interactions.'], vocab: ['misconception', 'empathy', 'revelation'] },
+        { title: 'Momentum', domain: 'Narrative', hook: 'Once the first domino falls, there is no turning back.', points: ['Start in the middle of action (in medias res).', 'Use active verbs to convey speed and energy.', 'Show how confidence grows with every small win.'], vocab: ['unstoppable', 'surge', 'propel'] },
+        { title: 'Sanctuary', domain: 'Descriptive', hook: 'Describe your favorite quiet corner in the world where stress fades away.', points: ['Focus on light, texture, and ambient sound.', 'Explain why this place feels safe and restorative.', 'Contrast it with the noisy rush outside.'], vocab: ['tranquil', 'refuge', 'restorative'] }
+      ],
+
+      bm_debate: [
+        { title: 'Penggunaan AI (ChatGPT) wajar dibenarkan secara rasmi dalam kerja kursus sekolah.', domain: 'Pendidikan', hook: 'Adakah menyekat AI di sekolah hanya melambatkan persediaan pelajar untuk dunia kerja sebenar?', pro: ['AI ialah kemahiran masa depan yang perlu dikuasai secara beretika sejak di sekolah.', 'Membantu pelajar meneroka sumber rujukan dan menyusun rangka idea dengan lebih pantas.', 'Guru boleh menilai kefahaman melalui pembentangan lisan, bukan sekadar teks bertulis.'], con: ['Menyebabkan pelajar terlalu bergantung kepada mesin dan malas berfikir sendiri.', 'Sukar membezakan hasil usaha tulen pelajar dengan jawapan janaan komputer.', 'Risiko maklumat tidak tepat (halusinasi AI) menjejaskan kualiti pembelajaran.'] },
+        { title: 'Telefon pintar wajar dibenarkan dibawa ke sekolah untuk tujuan pembelajaran.', domain: 'Pelajar & Belajar', hook: 'Bolehkah telefon pintar menjadi buku teks digital yang berkesan, atau sekadar punca gangguan di dalam kelas?', pro: ['Memudahkan akses kepada kamus digital, kuiz interaktif, dan bahan rujukan segera.', 'Menjimatkan kos kerajaan menyediakan peranti khas untuk setiap pelajar.', 'Melatih pelajar mengurus disiplin penggunaan teknologi secara bertanggungjawab.'], con: ['Meningkatkan gangguan tumpuan akibat media sosial dan permainan video di dalam kelas.', 'Risiko kecurian, kerosakan, serta jurang status sosial antara pelajar.', 'Boleh mencetuskan kes rakaman tanpa izin dan buli siber di kawasan sekolah.'] },
+        { title: 'Pakaian seragam sekolah tidak lagi relevan pada abad ke-21.', domain: 'Pendidikan', hook: 'Adakah pakaian seragam benar-benar melahirkan kesamarataan, atau menyekat keselesaan dan identiti pelajar?', pro: ['Pakaian bebas yang kemas lebih selesa mengikut cuaca panas di Malaysia.', 'Menggalakkan ekspresi diri dan kreativiti dalam kalangan remaja.', 'Mengurangkan beban ibu bapa membeli set uniform baharu setiap tahun.'], con: ['Uniform menghapuskan perbandingan status ekonomi dan jenama mahal antara pelajar.', 'Memudahkan pengecaman keselamatan pelajar di dalam dan di luar kawasan sekolah.', 'Memupuk disiplin, kekemasan, dan rasa bangga terhadap identiti sekolah.'] },
+        { title: 'Masyarakat tanpa tunai sepenuhnya (100% cashless) lebih banyak kebaikan daripada keburukan.', domain: 'Ekonomi', hook: 'Sudah bersediakah semua lapisan masyarakat Malaysia meninggalkan wang tunai sepenuhnya?', pro: ['Mempercepatkan transaksi, mengurangkan risiko kecurian wang fizikal, dan lebih bersih.', 'Rekod perbelanjaan digital memudahkan peniaga dan pengguna mengurus kewangan.', 'Menyokong pertumbuhan ekonomi digital negara yang lebih telus.'], con: ['Menyusahkan warga emas dan penduduk luar bandar yang kurang capaian internet.', 'Gangguan sistem bank atau kehabisan bateri telefon melumpuhkan urusan harian.', 'Meningkatkan risiko penipuan siber dan perbelanjaan tidak terkawal.'] },
+        { title: 'Kerja rumah (homework) pada hujung minggu wajar dimansuhkan.', domain: 'Pelajar & Belajar', hook: 'Adakah hujung minggu seharusnya menjadi ruang rehat dan masa keluarga, atau kesinambungan waktu belajar?', pro: ['Memberi ruang pelajar berehat, mengurangkan stres, dan mengelakkan kelesuan minda.', 'Mengeratkan hubungan kekeluargaan serta memberi masa untuk hobi dan sukan.', 'Kualiti pembelajaran di dalam kelas lebih penting daripada kuantiti latihan di rumah.'], con: ['Latihan tambahan diperlukan untuk mengukuhkan kefahaman subjek sukar seperti Matematik.', 'Memupuk disiplin pengurusan masa dan sikap berdikari sebelum masuk universiti.', 'Tanpa tugasan, ramai pelajar cenderung menghabiskan hujung minggu dengan skrin gajet sahaja.'] },
+        { title: 'Media sosial lebih banyak merenggangkan berbanding mengeratkan hubungan manusia.', domain: 'Budaya & Masyarakat', hook: 'Mengapakah kita lebih mudah berhubung dengan orang di luar negara, tetapi kurang berbual di meja makan?', pro: ['Ramai sibuk menatap skrin walaupun duduk semeja bersama keluarga dan rakan.', 'Perbandingan kehidupan "sempurna" di media sosial mencetuskan rasa iri hati dan kesunyian.', 'Salah faham lebih mudah berlaku melalui teks tanpa nada suara dan bahasa badan.'], con: ['Menghubungkan ahli keluarga yang berjauhan serta merapatkan rakan lama.', 'Membina komuniti sokongan bagi minat, pembelajaran, dan kerja amal.', 'Memudahkan penyebaran maklumat kecemasan dan bantuan kemanusiaan dengan pantas.'] },
+        { title: 'Pendidikan TVET dan kemahiran lebih menjamin masa depan berbanding ijazah akademik semata-mata.', domain: 'Ekonomi', hook: 'Dalam pasaran kerja moden, adakah kemahiran praktikal lebih bernilai daripada sekeping sijil?', pro: ['Kebolehpasaran graduan TVET tinggi kerana industri memerlukan tenaga kerja mahir segera.', 'Tempoh pengajian lebih singkat dengan kos yang lebih rendah berbanding universiti.', 'Membuka peluang keusahawanan dan pendapatan lumayan dalam bidang teknikal.'], con: ['Ijazah akademik kekal wajib untuk bidang profesional seperti perubatan, undang-undang, dan kejuruteraan.', 'Pendidikan universiti melatih penyelidikan mendalam dan pemikiran analitikal jangka panjang.', 'Kedua-dua laluan saling melengkapi mengikut minat dan potensi pelajar.'] },
+        { title: 'Pempengaruh media sosial wajar dikenakan peraturan tapisan kandungan yang lebih ketat.', domain: 'Budaya Pop', hook: 'Di manakah batas antara kebebasan berkarya dengan tanggungjawab sosial kepada penonton remaja?', pro: ['Melindungi remaja daripada kandungan toksik, cabaran berbahaya, dan promosi produk palsu.', 'Memastikan pempengaruh bertanggungjawab atas pengaruh besar mereka terhadap masyarakat.', 'Meningkatkan kualiti kandungan tempatan yang lebih bermaklumat dan membina.'], con: ['Tapisan terlalu ketat boleh menyekat kreativiti dan kebebasan bersuara anak muda.', 'Sukar menentukan garis sempadan tapisan yang adil untuk semua jenis hiburan.', 'Didikan literasi media kepada pengguna lebih berkesan daripada sekatan semata-mata.'] }
+      ],
+
+      en_debate: [
+        { title: 'AI tools like ChatGPT should be officially allowed in school assignments.', domain: 'Education', hook: 'Does banning AI protect learning, or leave students unprepared for the real world?', pro: ['AI is a core future workplace skill that students must learn to use ethically.', 'Acts as a 24/7 tutor to explain tough concepts and spark essay structures.', 'Shifts assessment toward deeper critical thinking, editing, and oral defense.'], con: ['Encourages intellectual laziness and weakens foundational writing skills.', 'Makes it difficult for teachers to assess genuine student understanding.', 'AI hallucinations can spread subtle factual errors if students trust it blindly.'] },
+        { title: 'Going 100% cashless does more harm than good for society.', domain: 'Economy', hook: 'Who gets left behind when physical cash disappears completely?', pro: ['Excludes elderly citizens, rural communities, and those without smartphones.', 'Digital payments make overspending effortless and increase cyber-scam exposure.', 'Network outages or dead phone batteries can instantly halt basic daily purchases.'], con: ['Cashless transactions are faster, more hygienic, and reduce physical theft.', 'Digital records help small businesses and youths track budgets accurately.', 'Accelerates modern economic efficiency and reduces cash-handling costs.'] },
+        { title: 'Weekend homework should be abolished for high school students.', domain: 'Student & Study', hook: 'Do teenagers need weekends to recharge, or is consistent practice essential for exams?', pro: ['Prevents student burnout and protects mental health during stressful school terms.', 'Gives time for family bonding, sports, hobbies, and real-world life skills.', 'Well-rested students focus far better during weekday lessons.'], con: ['Consistent practice is crucial for mastering subjects like Maths and Languages.', 'Builds independent time-management habits needed for university life.', 'Without structured tasks, many teens default to passive scrolling all weekend.'] },
+        { title: 'Social media has done more to divide young people than unite them.', domain: 'Cultural & Society', hook: 'Are we more connected than ever—or just more lonely together?', pro: ['Algorithms amplify outrage, cyberbullying, and unrealistic lifestyle comparisons.', 'Replaces deep face-to-face conversations with shallow likes and short replies.', 'Creates echo chambers that reduce empathy for different viewpoints.'], con: ['Connects students globally for study groups, creative projects, and cultural exchange.', 'Gives marginalised voices and youth-led charity causes a powerful platform.', 'Helps maintain friendships across distance and busy schedules.'] },
+        { title: 'Financial literacy should replace at least one traditional exam subject.', domain: 'Education', hook: 'Why do students graduate knowing quadratic equations but not how a loan works?', pro: ['Equips every graduate to avoid debt traps, scams, and poor spending habits.', 'Makes school immediately relevant to everyday adult survival.', 'Empowers students from all backgrounds to build long-term financial stability.'], con: ['Traditional subjects build abstract logic and analytical foundations.', 'Financial literacy can be taught through workshops without cutting core subjects.', 'Basic money habits also rely heavily on family guidance, not just classroom tests.'] },
+        { title: 'Competitive esports deserves the same recognition as traditional school sports.', domain: 'Pop Culture', hook: 'If chess is a recognised sport, why not strategic team esports?', pro: ['Demands fast reflexes, communication, leadership, and tactical teamwork.', 'Opens inclusive co-curricular opportunities for non-athletic students.', 'Esports is now a multi-billion-dollar global industry with real career paths.'], con: ['Traditional sports promote vital physical fitness and combat sedentary lifestyles.', 'Encouraging gaming in schools may worsen screen addiction among teens.', 'High-end gaming hardware creates unfair cost barriers for many schools.'] },
+        { title: 'Influencers should be legally accountable for the products they promote.', domain: 'Pop Culture', hook: 'Should fame come with the same responsibility as traditional advertising?', pro: ['Protects young audiences from unsafe skincare, fake supplements, and scams.', 'Forces influencers to research and verify claims before accepting sponsorships.', 'Builds trust and professionalism across the digital creator economy.'], con: ['Small creators may lack the legal resources to vet every brand claim.', 'Consumers also bear responsibility to research before buying online.', 'Existing consumer protection laws already cover blatant fraud.'] },
+        { title: 'Practical vocational skills (TVET) are more valuable than a university degree today.', domain: 'Economy', hook: 'In a rapidly changing job market, does hands-on skill beat a traditional diploma?', pro: ['High industry demand for skilled technicians, coders, and tradespeople.', 'Shorter training time and lower student debt compared to 4-year degrees.', 'Directly translates into freelance or entrepreneurial income.'], con: ['Degrees remain mandatory for medicine, law, engineering, and academic research.', 'University develops broad critical analysis and long-term leadership networks.', 'Both pathways are equally valuable depending on a student’s strengths.'] }
+      ]
     };
 
-    let currentTheme = 'podcast';
+    /* ==========================================================================
+       3. APP STATE & NAVIGATION
+       ========================================================================== */
+    const CUSTOM_KEY = 'roulette_studio_custom_v2';
+    let currentScreen = 'screen-welcome';
+    let currentMain = 'bm';       // 'bm' | 'en' | 'turn'
+    let currentMode = 'bm_isu';   // 'bm_isu' | 'bm_peribahasa' | 'en_issues' | 'en_words' | 'number' | 'custom'
+    let currentDomain = 'ALL';
+    let removeAfterSpin = false;
+
+    let allItems = [];
     let activeItems = [];
-    let numberRange = { min: 1, max: 10 };
-    let fetchToken = 0;
-    let isLoading = false;
-    let isPrefetching = false;
-    let soundEnabled = true;
+    let numberRange = { min: 1, max: 35 };
 
-    // 3D Wheel Physics State
+    // 3D Wheel Physics
     let pos = 0;
     let vel = 0;
     let isDragging = false;
     let lastPointerY = 0;
     let lastPointerTime = 0;
     let lastTickIndex = 0;
+    let wasSpinning = false;
 
-    // DOM References
-    const screenStart    = document.getElementById('screen-start');
-    const screenWheel    = document.getElementById('screen-wheel');
-    const wheelTitle     = document.getElementById('wheel-title');
-    const idxCounter     = document.getElementById('idx-counter');
-    const wheelStage     = document.getElementById('wheel-stage');
-    const wheelTrack     = document.getElementById('wheel-track');
-    const lensMessage    = document.getElementById('lens-message');
-    const retryWrap      = document.getElementById('retry-wrap');
-    const btnSpin        = document.getElementById('btn-spin');
-    const btnAction      = document.getElementById('btn-action');
+    // Debate State
+    let debateLang = 'bm';
+    let debateMotionIdx = 0;
+    let debateScores = { a: 0, b: 0 };
+    let debateColors = { a: '#1e3a8a', b: '#7f1d1d' };
+    let debateSwapped = false;
+    let timerPreset = 120;
+    let timerLeft = 120;
+    let timerInterval = null;
+    let warnedAt10 = false;
 
-    // Customize Modal DOM
-    const modalCustomize      = document.getElementById('modal-customize');
-    const modalCustomizeTitle = document.getElementById('modal-customize-title');
-    const modalTextarea       = document.getElementById('modal-textarea');
-
-    // Range Modal DOM
-    const modalRange    = document.getElementById('modal-range');
-    const inputRangeMin = document.getElementById('input-range-min');
-    const inputRangeMax = document.getElementById('input-range-max');
-    const rangeError    = document.getElementById('range-error');
-    const presetBtns    = document.querySelectorAll('.preset-btn');
-
-    /* ========================================================================
-       LOCAL STORAGE & NUMBER RANGE GENERATOR
-       ======================================================================== */
-    function loadCustomList() {
-      try {
-        const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
-      } catch {
-        return [];
+    // Screen Switching with Cinematic Motion
+    function showScreen(targetId, exitUp = false) {
+      const prev = document.getElementById(currentScreen);
+      const next = document.getElementById(targetId);
+      if (prev && prev !== next) {
+        prev.classList.remove('active');
+        if (exitUp) {
+          prev.classList.add('exit-up');
+          setTimeout(() => prev.classList.remove('exit-up'), 450);
+        }
+      }
+      if (next) {
+        next.classList.add('active');
+        currentScreen = targetId;
       }
     }
 
-    function saveCustomList(items) {
-      try {
-        localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(items));
-      } catch (err) {
-        console.warn('Unable to save custom list:', err);
+    // Wire Sound Toggles
+    document.querySelectorAll('.btn-sound-toggle').forEach(btn => {
+      btn.addEventListener('click', () => SoundFX.toggle());
+    });
+
+    // Welcome -> Hub
+    document.getElementById('btn-start').addEventListener('click', () => {
+      SoundFX.playStart();
+      showScreen('screen-hub', true);
+    });
+
+    // Hub -> Sub-Menu
+    const SUB_MENUS = {
+      bm: {
+        title: 'BAHASA MELAYU',
+        cards: [
+          { num: '01', title: 'Isu Semasa', sub: 'KSSM • Ekonomi, Pendidikan, Pelajar & Masyarakat', action: () => openWheelMode('bm_isu') },
+          { num: '02', title: 'Peribahasa', sub: 'SPM • Maksud, Pembuka Karangan & Kosa Kata', action: () => openWheelMode('bm_peribahasa') },
+          { num: '03', title: 'Debat / Forum Remaja', sub: 'Split-Screen Arena • Timer, Markah & Usul', action: () => openDebateArena('bm') }
+        ]
+      },
+      en: {
+        title: 'ENGLISH',
+        cards: [
+          { num: '01', title: 'Real-Life Issues', sub: 'KSSM / CEFR / MUET • Real-World Writing & Speaking', action: () => openWheelMode('en_issues') },
+          { num: '02', title: 'Random Word', sub: 'Creative & Narrative Writing Sparks', action: () => openWheelMode('en_words') },
+          { num: '03', title: 'Debate Arena', sub: 'Split-Screen Arena • Timer, Scoreboard & Motions', action: () => openDebateArena('en') }
+        ]
+      },
+      turn: {
+        title: 'GILIRAN / TURN PICKER',
+        cards: [
+          { num: '01', title: 'By Number', sub: 'Undian Nombor Giliran (1–35, boleh ubah julat)', action: () => openWheelMode('number') },
+          { num: '02', title: 'Custom List', sub: 'Senarai Nama Pelajar, Pasukan atau Pilihan Bebas', action: () => openWheelMode('custom') }
+        ]
       }
-    }
+    };
 
-    function buildNumberRange(min, max) {
-      const arr = [];
-      for (let i = min; i <= max; i++) {
-        arr.push(String(i));
-      }
-      return arr;
-    }
+    document.querySelectorAll('#screen-hub .hub-card').forEach(card => {
+      card.addEventListener('click', () => {
+        SoundFX.playClick();
+        currentMain = card.dataset.main;
+        renderSubMenu(currentMain);
+        showScreen('screen-sub');
+      });
+    });
 
-    /* ========================================================================
-       SUBTLE WEB AUDIO TICK SOUND
-       ======================================================================== */
-    let audioCtx = null;
+    function renderSubMenu(mainKey) {
+      const cfg = SUB_MENUS[mainKey];
+      document.getElementById('sub-header-title').textContent = cfg.title;
+      const container = document.getElementById('sub-cards-container');
+      container.innerHTML = `<div class="hub-section-label">PILIH SUBTOPIK / SELECT SUB-MODE</div>`;
 
-    function ensureAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) audioCtx = new Ctx();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-    }
-
-    function playClick(speed = 1) {
-      if (!soundEnabled) return;
-      try {
-        ensureAudio();
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(Math.min(1050, 500 + Math.abs(speed) * 38), now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.022);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.025);
-      } catch (_) {}
-    }
-
-    /* ========================================================================
-       LENS STATE HELPER
-       ======================================================================== */
-    function setLensState(mode, text = '') {
-      lensMessage.textContent = text;
-      lensMessage.classList.toggle('visible', mode === 'loading' || mode === 'error');
-      lensMessage.classList.toggle('pulsing', mode === 'loading');
-      retryWrap.classList.toggle('visible', mode === 'error');
-      idxCounter.classList.toggle('hidden', mode === 'loading' || activeItems.length === 0);
-      btnSpin.disabled = activeItems.length < 2 || mode === 'loading';
-    }
-
-    function updateActionButton() {
-      if (currentTheme === 'number') {
-        btnAction.textContent = `[ ${numberRange.min}–${numberRange.max} ✎ ]`;
-      } else {
-        btnAction.textContent = '[ + CUSTOMIZE ]';
-      }
-    }
-
-    /* ========================================================================
-       DYNAMIC FETCH (/api/generate)
-       ======================================================================== */
-    async function fetchThemeItems(themeKey) {
-      const myToken = ++fetchToken;
-      isLoading = true;
-      activeItems = [];
-      pos = 0;
-      vel = 0;
-      lastTickIndex = 0;
-
-      renderWheel();
-      setLensState('loading', 'LOADING...');
-
-      try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            theme: themeKey,
-            existing: sessionHistory[themeKey] || []
-          })
+      cfg.cards.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'hub-card';
+        btn.innerHTML = `
+          <div class="hub-card-left">
+            <span class="hub-num">${c.num}</span>
+            <div>
+              <div class="hub-card-title">${c.title}</div>
+              <div class="hub-card-sub">${c.sub}</div>
+            </div>
+          </div>
+          <span class="hub-arrow">→</span>
+        `;
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          c.action();
         });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const data = await res.json();
-        const incoming = Array.isArray(data.items)
-          ? data.items.map(s => String(s).trim()).filter(Boolean)
-          : [];
-
-        if (myToken !== fetchToken) return;
-        if (incoming.length === 0) throw new Error('Empty items returned');
-
-        const hist = sessionHistory[themeKey] || [];
-        for (const item of incoming) {
-          if (!hist.includes(item)) hist.push(item);
-        }
-        sessionHistory[themeKey] = hist.slice(-60);
-
-        activeItems = incoming;
-        isLoading = false;
-        pos = 0;
-        vel = 0;
-        lastTickIndex = 0;
-        setLensState('ready');
-        renderWheel();
-      } catch (err) {
-        if (myToken !== fetchToken) return;
-        console.warn('Fetch failed:', err);
-        isLoading = false;
-        activeItems = [];
-        renderWheel();
-        setLensState('error', 'UNABLE TO LOAD');
-      }
+        container.appendChild(btn);
+      });
     }
 
-    async function prefetchMoreItems() {
-      const meta = THEMES[currentTheme];
-      if (!meta || meta.mode !== 'dynamic' || isLoading || isPrefetching) return;
+    document.getElementById('btn-sub-back').addEventListener('click', () => {
+      SoundFX.playClick();
+      showScreen('screen-hub');
+    });
 
-      const themeKey = currentTheme;
-      const myToken = fetchToken;
-      isPrefetching = true;
+    /* ==========================================================================
+       4. 3D LIQUID-GLASS ROULETTE WHEEL LOGIC
+       ========================================================================== */
+    const wheelStage = document.getElementById('wheel-stage');
+    const wheelTrack = document.getElementById('wheel-track');
+    const wheelTitle = document.getElementById('wheel-title');
+    const idxCounter = document.getElementById('idx-counter');
+    const subToolbar = document.getElementById('wheel-sub-toolbar');
+    const btnWheelRight = document.getElementById('btn-wheel-right');
+    const btnAiRefresh = document.getElementById('btn-ai-refresh');
+    const btnPromptDrawer = document.getElementById('btn-prompt-drawer');
+    const wheelStatus = document.getElementById('wheel-status');
 
-      try {
-        const res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            theme: themeKey,
-            existing: sessionHistory[themeKey] || []
-          })
-        });
-
-        if (!res.ok) return;
-        const data = await res.json();
-        const incoming = Array.isArray(data.items)
-          ? data.items.map(s => String(s).trim()).filter(Boolean)
-          : [];
-
-        if (myToken !== fetchToken || incoming.length === 0) return;
-
-        const hist = sessionHistory[themeKey] || [];
-        const uniqueNew = [];
-        for (const item of incoming) {
-          if (!hist.includes(item)) {
-            hist.push(item);
-            uniqueNew.push(item);
-          }
-        }
-        sessionHistory[themeKey] = hist.slice(-60);
-
-        if (uniqueNew.length > 0 && currentTheme === themeKey) {
-          activeItems = activeItems.concat(uniqueNew);
-          renderWheel();
-        }
-      } catch (_) {
-        // Silent background prefetch failure
-      } finally {
-        isPrefetching = false;
-      }
-    }
-
-    /* ========================================================================
-       NAVIGATION
-       ======================================================================== */
-    function openStartPage() {
-      fetchToken++;
-      isLoading = false;
-      vel = 0;
-      screenWheel.classList.remove('active');
-      screenStart.classList.add('active');
-    }
-
-    function openCategory(themeKey) {
-      currentTheme = themeKey;
-      const meta = THEMES[themeKey];
-      wheelTitle.textContent = meta.label;
-      updateActionButton();
-
-      screenStart.classList.remove('active');
-      screenWheel.classList.add('active');
-
-      if (meta.mode === 'dynamic') {
-        fetchThemeItems(themeKey);
-      } else if (meta.mode === 'number') {
-        fetchToken++;
-        isLoading = false;
-        activeItems = buildNumberRange(numberRange.min, numberRange.max);
-        pos = 0;
-        vel = 0;
-        lastTickIndex = 0;
-        setLensState('ready');
-        renderWheel();
-      } else {
-        fetchToken++;
-        isLoading = false;
-        activeItems = loadCustomList();
-        pos = 0;
-        vel = 0;
-        lastTickIndex = 0;
-        setLensState('ready');
-        renderWheel();
-
-        if (activeItems.length === 0) {
-          openCustomizeModal();
-        }
-      }
-    }
-
-    /* ========================================================================
-       VIRTUALIZED 3D DEPTH-OF-FIELD WHEEL RENDERER (+/- 7 SLOTS)
-       ======================================================================== */
     const VISIBLE_SLOTS = 7;
     const slotPool = [];
 
@@ -1188,13 +1984,125 @@
       return ((n % m) + m) % m;
     }
 
+    function loadCustomItems() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      } catch (_) {}
+      return ['Team Alpha', 'Team Beta', 'Team Gamma', 'Team Delta', 'Team Omega'];
+    }
+
+    function saveCustomItems(list) {
+      try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function buildNumberItems(min, max) {
+      const arr = [];
+      for (let i = min; i <= max; i++) arr.push({ title: String(i), domain: 'Giliran' });
+      return arr;
+    }
+
+    function openWheelMode(mode) {
+      currentMode = mode;
+      currentDomain = 'ALL';
+      removeAfterSpin = false;
+      pos = 0;
+      vel = 0;
+      lastTickIndex = 0;
+      wasSpinning = false;
+
+      const isTopic = mode === 'bm_isu' || mode === 'en_issues' || mode === 'bm_peribahasa' || mode === 'en_words';
+      const isFilterable = mode === 'bm_isu' || mode === 'en_issues';
+
+      const titles = {
+        bm_isu: 'ISU SEMASA (BM)',
+        bm_peribahasa: 'PERIBAHASA',
+        en_issues: 'REAL-LIFE ISSUES',
+        en_words: 'RANDOM WORD',
+        number: `GILIRAN (${numberRange.min}–${numberRange.max})`,
+        custom: 'CUSTOM LIST'
+      };
+      wheelTitle.textContent = titles[mode];
+
+      btnAiRefresh.style.display = isTopic ? 'inline-flex' : 'none';
+      btnPromptDrawer.style.display = isTopic ? 'inline-flex' : 'none';
+      btnWheelRight.textContent = isTopic ? '💡 PROMPT' : (mode === 'number' ? '✎ RANGE' : '✎ EDIT');
+
+      if (mode === 'number') {
+        allItems = buildNumberItems(numberRange.min, numberRange.max);
+      } else if (mode === 'custom') {
+        allItems = loadCustomItems().map(t => ({ title: t, domain: 'Custom' }));
+      } else {
+        allItems = DB[mode].map(item => ({ ...item }));
+      }
+
+      activeItems = [...allItems];
+      renderWheelToolbar(isFilterable, !isTopic);
+      renderWheel();
+      showScreen('screen-wheel');
+    }
+
+    function renderWheelToolbar(isFilterable, isTurnMode) {
+      subToolbar.innerHTML = '';
+      if (!isFilterable && !isTurnMode) {
+        subToolbar.classList.add('hidden');
+        return;
+      }
+      subToolbar.classList.remove('hidden');
+
+      if (isFilterable) {
+        const domains = ['ALL', ...new Set(allItems.map(i => i.domain))];
+        domains.forEach(dom => {
+          const btn = document.createElement('button');
+          btn.className = `filter-chip ${dom === currentDomain ? 'active' : ''}`;
+          btn.textContent = dom;
+          btn.addEventListener('click', () => {
+            SoundFX.playClick();
+            currentDomain = dom;
+            activeItems = dom === 'ALL' ? [...allItems] : allItems.filter(i => i.domain === dom);
+            pos = 0; vel = 0; lastTickIndex = 0;
+            renderWheelToolbar(true, false);
+            renderWheel();
+          });
+          subToolbar.appendChild(btn);
+        });
+      } else if (isTurnMode) {
+        const label = document.createElement('label');
+        label.className = 'toggle-pill';
+        label.innerHTML = `<input type="checkbox" id="chk-remove-spin" ${removeAfterSpin ? 'checked' : ''}/> REMOVE AFTER SPIN`;
+        label.querySelector('input').addEventListener('change', (e) => {
+          SoundFX.playClick();
+          removeAfterSpin = e.target.checked;
+        });
+
+        const resetBtn = document.createElement('button');
+        resetBtn.className = 'filter-chip';
+        resetBtn.textContent = '↺ RESET LIST';
+        resetBtn.style.marginLeft = 'auto';
+        resetBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          activeItems = [...allItems];
+          pos = 0; vel = 0;
+          wheelStatus.textContent = 'LIST RESET — READY TO SPIN';
+          renderWheel();
+        });
+
+        subToolbar.appendChild(label);
+        subToolbar.appendChild(resetBtn);
+      }
+    }
+
+    function getSelectedWheelItem() {
+      if (activeItems.length === 0) return null;
+      return activeItems[mod(Math.round(pos), activeItems.length)];
+    }
+
     function renderWheel() {
       const count = activeItems.length;
       if (count === 0) {
-        for (const s of slotPool) {
-          s.el.textContent = '';
-          s.el.style.opacity = '0';
-        }
+        idxCounter.textContent = '00/00';
+        slotPool.forEach(s => { s.el.textContent = ''; s.el.style.opacity = '0'; });
         return;
       }
 
@@ -1202,47 +2110,25 @@
       const frac = pos - baseIndex;
       const activeIdx = mod(baseIndex, count);
 
-      // Prefetch more dynamic items quietly when approaching the end of the current batch
-      if (THEMES[currentTheme]?.mode === 'dynamic' && count - activeIdx <= 3) {
-        prefetchMoreItems();
-      }
+      const pad = Math.max(2, String(count).length);
+      idxCounter.textContent = `${String(activeIdx + 1).padStart(pad, '0')}/${String(count).padStart(pad, '0')}`;
 
-      const padLen = Math.max(2, String(count).length);
-      const idxStr = String(activeIdx + 1).padStart(padLen, '0');
-      const totalStr = String(count).padStart(padLen, '0');
-      idxCounter.textContent = `IDX ${idxStr}/${totalStr}`;
-
-      const spacing = Math.min(76, Math.max(58, wheelStage.clientHeight * 0.135));
+      const spacing = Math.min(78, Math.max(58, wheelStage.clientHeight * 0.14));
 
       for (const slot of slotPool) {
         const d = slot.offset - frac;
         const absD = Math.abs(d);
         const itemIdx = mod(baseIndex + slot.offset, count);
+        slot.el.textContent = activeItems[itemIdx].title;
 
-        slot.el.textContent = activeItems[itemIdx];
-
-        // Cylindrical vertical arc
         const y = d * spacing;
         const rotX = -d * 16;
+        const scale = absD < 0.7
+          ? 1.14 - (absD / 0.7) * 0.16
+          : Math.max(0.66, 0.98 - (absD - 0.7) * 0.08);
 
-        // Convex magnification: 1.16x at center, scaling down smoothly away from lens
-        let scale;
-        if (absD < 0.7) {
-          scale = 1.16 - (absD / 0.7) * 0.18;
-        } else {
-          scale = Math.max(0.65, 0.98 - (absD - 0.7) * 0.08);
-        }
-
-        // Depth-of-field liquid glass blur: 0px inside center lens, up to 6px outside
-        let blur = 0;
-        if (absD > 0.25) {
-          blur = Math.min(6.0, 0.8 + Math.pow(absD - 0.25, 1.2) * 1.45);
-        }
-
-        // Crisp 1.0 opacity at center, fading smoothly toward edges
-        const opacity = absD < 0.25
-          ? 1
-          : Math.max(0, 1 - Math.pow((absD - 0.15) / 4.8, 1.2));
+        const blur = absD > 0.25 ? Math.min(5.5, 0.7 + Math.pow(absD - 0.25, 1.2) * 1.4) : 0;
+        const opacity = absD < 0.25 ? 1 : Math.max(0, 1 - Math.pow((absD - 0.15) / 4.6, 1.2));
 
         slot.el.style.transform = `translate(-50%, -50%) translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         slot.el.style.opacity = opacity.toFixed(3);
@@ -1252,7 +2138,7 @@
     }
 
     function physicsLoop() {
-      if (screenWheel.classList.contains('active') && activeItems.length > 0) {
+      if (currentScreen === 'screen-wheel' && activeItems.length > 0) {
         if (!isDragging) {
           pos += vel;
           vel *= 0.962;
@@ -1266,13 +2152,18 @@
             if (Math.abs(diff) < 0.002 && Math.abs(vel) < 0.002) {
               pos = target;
               vel = 0;
+              if (wasSpinning) {
+                wasSpinning = false;
+                SoundFX.playLock();
+                handleSpinLanded();
+              }
             }
           }
         }
 
         const currentInt = Math.round(pos);
         if (currentInt !== lastTickIndex) {
-          playClick(vel);
+          SoundFX.playTick(vel);
           lastTickIndex = currentInt;
         }
 
@@ -1281,238 +2172,484 @@
       requestAnimationFrame(physicsLoop);
     }
 
+    function handleSpinLanded() {
+      const item = getSelectedWheelItem();
+      if (!item) return;
+      if ((currentMode === 'number' || currentMode === 'custom') && removeAfterSpin && activeItems.length > 1) {
+        wheelStatus.textContent = `SELECTED: ${item.title} (REMOVED ON NEXT SPIN)`;
+        wheelStage.dataset.pendingRemove = item.title;
+      } else {
+        wheelStatus.textContent = item.domain ? `DOMAIN: ${item.domain.toUpperCase()}` : 'READY';
+      }
+    }
+
     function triggerSpin() {
-      if (activeItems.length < 2 || isLoading) return;
-      ensureAudio();
-      // Scale spin velocity slightly for larger lists so landing feels genuinely random
-      const boost = Math.min(1.8, Math.log10(Math.max(10, activeItems.length)) * 0.65);
-      vel = (1.55 + Math.random() * 1.45) * boost;
+      if (activeItems.length < 2) return;
+      SoundFX.init();
+
+      // If removeAfterSpin had a pending item from last spin, remove it cleanly now
+      if ((currentMode === 'number' || currentMode === 'custom') && removeAfterSpin && wheelStage.dataset.pendingRemove) {
+        const toRemove = wheelStage.dataset.pendingRemove;
+        delete wheelStage.dataset.pendingRemove;
+        const idx = activeItems.findIndex(i => i.title === toRemove);
+        if (idx !== -1 && activeItems.length > 1) {
+          activeItems.splice(idx, 1);
+          pos = 0;
+        }
+      }
+
+      wasSpinning = true;
+      wheelStatus.textContent = 'SPINNING...';
+      const boost = Math.min(1.85, Math.log10(Math.max(10, activeItems.length)) * 0.65);
+      vel = (1.6 + Math.random() * 1.4) * boost;
     }
 
-    /* ========================================================================
-       POINTER, TOUCH, WHEEL & KEYBOARD INTERACTIONS
-       ======================================================================== */
-    function isAnyModalOpen() {
-      return modalCustomize.classList.contains('open') || modalRange.classList.contains('open');
-    }
+    // Optional AI Refresh (calls /api/generate on Cloudflare Pages, gracefully falls back to shuffle)
+    btnAiRefresh.addEventListener('click', async () => {
+      SoundFX.playClick();
+      const origText = btnAiRefresh.textContent;
+      btnAiRefresh.textContent = '⏳ SYNCING...';
+      btnAiRefresh.disabled = true;
 
-    function onPointerDown(clientY) {
-      if (activeItems.length === 0 || isAnyModalOpen()) return;
-      ensureAudio();
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: currentMode, language: currentMain })
+        });
+        if (!res.ok) throw new Error('Fallback');
+        const data = await res.json();
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          const mapped = data.items.map(t => typeof t === 'string' ? { title: t, domain: 'AI Generated', hook: 'Discuss this topic from multiple perspectives.', points: ['Identify the core issue.', 'Give a real Malaysian example.', 'Propose a practical solution.'], vocab: ['critical thinking', 'perspective'] } : t);
+          activeItems = mapped;
+          pos = 0; vel = 0;
+          wheelStatus.textContent = '✨ AI DECK UPDATED';
+          renderWheel();
+        } else {
+          throw new Error('Empty');
+        }
+      } catch (_) {
+        // Graceful fallback: shuffle built-in KSSM deck
+        for (let i = activeItems.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [activeItems[i], activeItems[j]] = [activeItems[j], activeItems[i]];
+        }
+        pos = 0; vel = 0;
+        wheelStatus.textContent = '✨ KSSM DECK SHUFFLED';
+        renderWheel();
+      } finally {
+        btnAiRefresh.textContent = origText;
+        btnAiRefresh.disabled = false;
+        SoundFX.playLock();
+      }
+    });
+
+    // Pointer / Touch / Scroll on Wheel
+    function onPointerDown(y) {
+      if (activeItems.length === 0) return;
+      SoundFX.init();
       isDragging = true;
       vel = 0;
-      lastPointerY = clientY;
+      lastPointerY = y;
       lastPointerTime = performance.now();
     }
-
-    function onPointerMove(clientY) {
+    function onPointerMove(y) {
       if (!isDragging) return;
       const now = performance.now();
       const dt = Math.max(8, now - lastPointerTime);
-      const dy = lastPointerY - clientY;
-      const deltaItems = dy / 62;
-      pos += deltaItems;
-      vel = (deltaItems / dt) * 16;
-      lastPointerY = clientY;
+      const dy = lastPointerY - y;
+      const delta = dy / 60;
+      pos += delta;
+      vel = (delta / dt) * 16;
+      lastPointerY = y;
       lastPointerTime = now;
     }
-
     function onPointerUp() {
       if (!isDragging) return;
       isDragging = false;
       vel = Math.max(-3.6, Math.min(3.6, vel));
+      if (Math.abs(vel) > 0.25) wasSpinning = true;
     }
 
-    wheelStage.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) onPointerDown(e.touches[0].clientY);
-    }, { passive: true });
-
-    wheelStage.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1) {
-        e.preventDefault();
-        onPointerMove(e.touches[0].clientY);
-      }
-    }, { passive: false });
-
+    wheelStage.addEventListener('touchstart', e => { if (e.touches.length === 1) onPointerDown(e.touches[0].clientY); }, { passive: true });
+    wheelStage.addEventListener('touchmove', e => { if (e.touches.length === 1) { e.preventDefault(); onPointerMove(e.touches[0].clientY); } }, { passive: false });
     wheelStage.addEventListener('touchend', onPointerUp);
-    wheelStage.addEventListener('touchcancel', onPointerUp);
-
-    wheelStage.addEventListener('mousedown', (e) => onPointerDown(e.clientY));
-    window.addEventListener('mousemove', (e) => onPointerMove(e.clientY));
+    wheelStage.addEventListener('mousedown', e => onPointerDown(e.clientY));
+    window.addEventListener('mousemove', e => onPointerMove(e.clientY));
     window.addEventListener('mouseup', onPointerUp);
-
-    wheelStage.addEventListener('wheel', (e) => {
-      if (activeItems.length === 0 || isAnyModalOpen()) return;
+    wheelStage.addEventListener('wheel', e => {
+      if (activeItems.length === 0) return;
       e.preventDefault();
-      ensureAudio();
-      vel += Math.sign(e.deltaY) * 0.18;
+      SoundFX.init();
+      vel += Math.sign(e.deltaY) * 0.2;
       vel = Math.max(-2.8, Math.min(2.8, vel));
     }, { passive: false });
 
-    window.addEventListener('keydown', (e) => {
-      if (!screenWheel.classList.contains('active') || isAnyModalOpen()) return;
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        triggerSpin();
-      } else if (e.code === 'ArrowDown') {
-        e.preventDefault();
-        vel += 0.35;
-      } else if (e.code === 'ArrowUp') {
-        e.preventDefault();
-        vel -= 0.35;
-      }
-    });
-
-    /* ========================================================================
-       CUSTOMIZE LIST MODAL
-       ======================================================================== */
-    function openCustomizeModal() {
-      modalCustomizeTitle.textContent = `CUSTOMIZE · ${THEMES[currentTheme].label}`;
-      modalTextarea.value = activeItems.join('\n');
-      modalCustomize.classList.add('open');
-      setTimeout(() => modalTextarea.focus(), 120);
-    }
-
-    function closeCustomizeModal() {
-      modalCustomize.classList.remove('open');
-    }
-
-    document.getElementById('btn-customize-close').addEventListener('click', closeCustomizeModal);
-
-    document.getElementById('btn-customize-clear').addEventListener('click', () => {
-      modalTextarea.value = '';
-      modalTextarea.focus();
-    });
-
-    document.getElementById('btn-customize-save').addEventListener('click', () => {
-      const parsed = modalTextarea.value
-        .split('\n')
-        .map(line => line.trim())
-        .filter(Boolean);
-
-      activeItems = parsed;
-      pos = 0;
-      vel = 0;
-      lastTickIndex = 0;
-
-      if (currentTheme === 'custom') {
-        saveCustomList(parsed);
-      }
-
-      setLensState('ready');
-      renderWheel();
-      closeCustomizeModal();
-    });
-
-    modalCustomize.addEventListener('click', (e) => {
-      if (e.target === modalCustomize) closeCustomizeModal();
-    });
-
-    /* ========================================================================
-       NUMBER RANGE MODAL
-       ======================================================================== */
-    function syncPresetHighlight() {
-      const minVal = parseInt(inputRangeMin.value, 10);
-      const maxVal = parseInt(inputRangeMax.value, 10);
-      presetBtns.forEach(btn => {
-        const pMin = parseInt(btn.dataset.min, 10);
-        const pMax = parseInt(btn.dataset.max, 10);
-        btn.classList.toggle('active', minVal === pMin && maxVal === pMax);
-      });
-    }
-
-    function openRangeModal() {
-      inputRangeMin.value = numberRange.min;
-      inputRangeMax.value = numberRange.max;
-      rangeError.textContent = '';
-      syncPresetHighlight();
-      modalRange.classList.add('open');
-    }
-
-    function closeRangeModal() {
-      modalRange.classList.remove('open');
-    }
-
-    function applyNumberRange() {
-      const minVal = parseInt(inputRangeMin.value, 10);
-      const maxVal = parseInt(inputRangeMax.value, 10);
-
-      if (Number.isNaN(minVal) || Number.isNaN(maxVal)) {
-        rangeError.textContent = 'PLEASE ENTER VALID WHOLE NUMBERS.';
-        return;
-      }
-
-      if (minVal >= maxVal) {
-        rangeError.textContent = '"FROM" MUST BE SMALLER THAN "TO".';
-        return;
-      }
-
-      const total = maxVal - minVal + 1;
-      if (total > MAX_NUMBER_ITEMS) {
-        rangeError.textContent = `MAX ${MAX_NUMBER_ITEMS} NUMBERS ALLOWED (CURRENT: ${total}).`;
-        return;
-      }
-
-      numberRange = { min: minVal, max: maxVal };
-      activeItems = buildNumberRange(minVal, maxVal);
-      pos = 0;
-      vel = 0;
-      lastTickIndex = 0;
-      updateActionButton();
-      setLensState('ready');
-      renderWheel();
-      closeRangeModal();
-    }
-
-    presetBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        inputRangeMin.value = btn.dataset.min;
-        inputRangeMax.value = btn.dataset.max;
-        rangeError.textContent = '';
-        syncPresetHighlight();
-      });
-    });
-
-    inputRangeMin.addEventListener('input', () => {
-      rangeError.textContent = '';
-      syncPresetHighlight();
-    });
-
-    inputRangeMax.addEventListener('input', () => {
-      rangeError.textContent = '';
-      syncPresetHighlight();
-    });
-
-    document.getElementById('btn-range-close').addEventListener('click', closeRangeModal);
-    document.getElementById('btn-range-apply').addEventListener('click', applyNumberRange);
-
-    modalRange.addEventListener('click', (e) => {
-      if (e.target === modalRange) closeRangeModal();
-    });
-
-    /* ========================================================================
-       EVENT WIRING & BOOTSTRAP
-       ======================================================================== */
-    document.querySelectorAll('.category-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        ensureAudio();
-        openCategory(btn.dataset.theme);
-      });
-    });
-
-    btnAction.addEventListener('click', () => {
-      if (currentTheme === 'number') {
-        openRangeModal();
-      } else {
-        openCustomizeModal();
-      }
-    });
-
-    document.getElementById('btn-back').addEventListener('click', openStartPage);
     document.getElementById('btn-spin').addEventListener('click', triggerSpin);
-    document.getElementById('btn-retry').addEventListener('click', () => fetchThemeItems(currentTheme));
+    document.getElementById('btn-wheel-back').addEventListener('click', () => {
+      SoundFX.playClick();
+      vel = 0;
+      showScreen('screen-sub');
+    });
 
+    /* ==========================================================================
+       5. PROMPT & POINTS DRAWER + CUSTOM/NUMBER MODALS
+       ========================================================================== */
+    const modalPrompt = document.getElementById('modal-prompt');
+    const promptBody = document.getElementById('prompt-modal-body');
+    const promptTitle = document.getElementById('prompt-modal-title');
+
+    function openTopicPromptDrawer() {
+      const item = getSelectedWheelItem();
+      if (!item || !item.hook) return;
+      SoundFX.playClick();
+      promptTitle.textContent = `${item.domain || 'PROMPT'} • IDEA`;
+      promptBody.innerHTML = `
+        <div class="prompt-block">
+          <div class="prompt-label">TOPIK / TOPIC</div>
+          <div class="prompt-hook" style="font-size:17px; font-weight:700;">${item.title}</div>
+        </div>
+        <div class="prompt-block">
+          <div class="prompt-label">PROMPT PEMBUKA / OPENING HOOK</div>
+          <div class="prompt-hook">${item.hook}</div>
+        </div>
+        <div class="prompt-block">
+          <div class="prompt-label">CADANGAN ISI / SUGGESTED POINTS</div>
+          <ul class="prompt-list">
+            ${(item.points || []).map(p => `<li>${p}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="prompt-block">
+          <div class="prompt-label">KOSA KATA / KEY VOCAB</div>
+          <div class="vocab-tags">
+            ${(item.vocab || []).map(v => `<span class="vocab-tag">${v}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      modalPrompt.classList.add('open');
+    }
+
+    btnPromptDrawer.addEventListener('click', openTopicPromptDrawer);
+
+    btnWheelRight.addEventListener('click', () => {
+      SoundFX.playClick();
+      if (currentMode === 'number') {
+        document.getElementById('num-min').value = numberRange.min;
+        document.getElementById('num-max').value = numberRange.max;
+        document.getElementById('modal-number').classList.add('open');
+      } else if (currentMode === 'custom') {
+        document.getElementById('custom-textarea').value = allItems.map(i => i.title).join('\n');
+        document.getElementById('modal-custom').classList.add('open');
+      } else {
+        openTopicPromptDrawer();
+      }
+    });
+
+    document.getElementById('btn-prompt-close').addEventListener('click', () => modalPrompt.classList.remove('open'));
+    modalPrompt.addEventListener('click', e => { if (e.target === modalPrompt) modalPrompt.classList.remove('open'); });
+
+    // Custom List Modal
+    const modalCustom = document.getElementById('modal-custom');
+    document.getElementById('btn-custom-close').addEventListener('click', () => modalCustom.classList.remove('open'));
+    document.getElementById('btn-custom-clear').addEventListener('click', () => { document.getElementById('custom-textarea').value = ''; });
+    document.getElementById('btn-custom-save').addEventListener('click', () => {
+      SoundFX.playLock();
+      const lines = document.getElementById('custom-textarea').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (lines.length > 0) {
+        saveCustomItems(lines);
+        allItems = lines.map(t => ({ title: t, domain: 'Custom' }));
+        activeItems = [...allItems];
+        pos = 0; vel = 0;
+        renderWheel();
+      }
+      modalCustom.classList.remove('open');
+    });
+
+    // Number Range Modal
+    const modalNumber = document.getElementById('modal-number');
+    document.getElementById('btn-number-close').addEventListener('click', () => modalNumber.classList.remove('open'));
+    document.getElementById('btn-number-apply').addEventListener('click', () => {
+      const min = parseInt(document.getElementById('num-min').value, 10) || 1;
+      const max = Math.min(min + 499, Math.max(min + 1, parseInt(document.getElementById('num-max').value, 10) || 35));
+      SoundFX.playLock();
+      numberRange = { min, max };
+      wheelTitle.textContent = `GILIRAN (${min}–${max})`;
+      allItems = buildNumberItems(min, max);
+      activeItems = [...allItems];
+      pos = 0; vel = 0;
+      renderWheel();
+      modalNumber.classList.remove('open');
+    });
+
+    /* ==========================================================================
+       6. INTERACTIVE SPLIT-SCREEN DEBATE ARENA
+       ========================================================================== */
+    const teamAHalf = document.getElementById('team-a-half');
+    const teamBHalf = document.getElementById('team-b-half');
+    const debateMotionText = document.getElementById('debate-motion-text');
+    const debateDomainTag = document.getElementById('debate-domain-tag');
+    const debateTimerDisplay = document.getElementById('debate-timer-display');
+    const btnTimerToggle = document.getElementById('btn-timer-toggle');
+
+    // Luminance helper so team text stays razor sharp on any chosen custom color
+    function getContrastColor(hex) {
+      const c = hex.replace('#', '');
+      const r = parseInt(c.substring(0, 2), 16) || 0;
+      const g = parseInt(c.substring(2, 4), 16) || 0;
+      const b = parseInt(c.substring(4, 6), 16) || 0;
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.62 ? '#0b0b0c' : '#f5f4f0';
+    }
+
+    function applyTeamColor(team, hex) {
+      debateColors[team] = hex;
+      const half = team === 'a' ? teamAHalf : teamBHalf;
+      half.style.backgroundColor = hex;
+      half.style.color = getContrastColor(hex);
+
+      const strip = document.querySelector(`.color-strip[data-team="${team}"]`);
+      strip.querySelectorAll('.swatch-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.color.toLowerCase() === hex.toLowerCase());
+      });
+    }
+
+    function openDebateArena(lang) {
+      debateLang = lang;
+      debateScores = { a: 0, b: 0 };
+      debateSwapped = false;
+      debateMotionIdx = Math.floor(Math.random() * getDebateList().length);
+
+      document.getElementById('debate-mode-label').textContent = lang === 'bm' ? 'DEBAT ARENA' : 'DEBATE ARENA';
+      document.getElementById('team-a-name').value = lang === 'bm' ? 'KUMPULAN A' : 'TEAM A';
+      document.getElementById('team-b-name').value = lang === 'bm' ? 'KUMPULAN B' : 'TEAM B';
+      updateDebateRoles();
+      updateDebateScores();
+      applyTeamColor('a', debateColors.a);
+      applyTeamColor('b', debateColors.b);
+      renderDebateMotion();
+      resetTimer(120);
+      showScreen('screen-debate');
+    }
+
+    function getDebateList() {
+      return debateLang === 'bm' ? DB.bm_debate : DB.en_debate;
+    }
+
+    function updateDebateRoles() {
+      const pro = debateLang === 'bm' ? 'PENCADANG (PRO)' : 'PROPOSITION (PRO)';
+      const con = debateLang === 'bm' ? 'PEMBANGKANG (CONTRA)' : 'OPPOSITION (CONTRA)';
+      document.getElementById('team-a-role').textContent = debateSwapped ? con : pro;
+      document.getElementById('team-b-role').textContent = debateSwapped ? pro : con;
+    }
+
+    function renderDebateMotion() {
+      const m = getDebateList()[debateMotionIdx];
+      debateDomainTag.textContent = m.domain;
+      debateMotionText.textContent = m.title;
+    }
+
+    function updateDebateScores(popTeam = null) {
+      const elA = document.getElementById('team-a-score');
+      const elB = document.getElementById('team-b-score');
+      elA.textContent = debateScores.a;
+      elB.textContent = debateScores.b;
+      if (popTeam) {
+        const el = popTeam === 'a' ? elA : elB;
+        el.classList.add('pop');
+        setTimeout(() => el.classList.remove('pop'), 200);
+      }
+    }
+
+    // Score Buttons
+    document.querySelectorAll('.score-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.playClick();
+        const team = btn.dataset.team;
+        const delta = parseInt(btn.dataset.delta, 10);
+        debateScores[team] = Math.max(0, debateScores[team] + delta);
+        updateDebateScores(team);
+      });
+    });
+
+    // Color Swatches & Native Color Pickers
+    document.querySelectorAll('.swatch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.playClick();
+        const team = btn.closest('.color-strip').dataset.team;
+        applyTeamColor(team, btn.dataset.color);
+      });
+    });
+
+    document.querySelectorAll('.custom-color-input').forEach(input => {
+      input.addEventListener('input', (e) => {
+        applyTeamColor(e.target.dataset.team, e.target.value);
+      });
+    });
+
+    // Spin Usul with Quick Slot-Machine Roll Animation + Tick FX
+    document.getElementById('btn-spin-motion').addEventListener('click', () => {
+      const list = getDebateList();
+      let rolls = 0;
+      const totalRolls = 10;
+      const rollInt = setInterval(() => {
+        debateMotionIdx = (debateMotionIdx + 1) % list.length;
+        renderDebateMotion();
+        SoundFX.playTick(1.4);
+        rolls++;
+        if (rolls >= totalRolls) {
+          clearInterval(rollInt);
+          debateMotionIdx = Math.floor(Math.random() * list.length);
+          renderDebateMotion();
+          SoundFX.playLock();
+        }
+      }, 65);
+    });
+
+    // Swap Sides
+    document.getElementById('btn-swap-sides').addEventListener('click', () => {
+      SoundFX.playClick();
+      debateSwapped = !debateSwapped;
+      updateDebateRoles();
+    });
+
+    // Debate Prompt & Suggested Points Drawer
+    function openDebatePromptDrawer() {
+      const m = getDebateList()[debateMotionIdx];
+      SoundFX.playClick();
+      promptTitle.textContent = debateLang === 'bm' ? 'PROMPT PEMBUKA & CADANGAN ISI' : 'OPENING PROMPT & SUGGESTED POINTS';
+      promptBody.innerHTML = `
+        <div class="prompt-block">
+          <div class="prompt-label">${debateLang === 'bm' ? 'USUL DEBAT' : 'DEBATE MOTION'}</div>
+          <div class="prompt-hook" style="font-size:16px; font-weight:700;">${m.title}</div>
+        </div>
+        <div class="prompt-block">
+          <div class="prompt-label">${debateLang === 'bm' ? 'PROMPT PEMBUKA' : 'OPENING FRAMING PROMPT'}</div>
+          <div class="prompt-hook">${m.hook}</div>
+        </div>
+        <div class="prompt-block">
+          <div class="prompt-label">${debateLang === 'bm' ? 'CADANGAN ISI PENCADANG (PRO)' : 'SUGGESTED PRO POINTS'}</div>
+          <ul class="prompt-list">${m.pro.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>
+        <div class="prompt-block">
+          <div class="prompt-label">${debateLang === 'bm' ? 'CADANGAN ISI PEMBANGKANG (CONTRA)' : 'SUGGESTED CONTRA POINTS'}</div>
+          <ul class="prompt-list">${m.con.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>
+      `;
+      modalPrompt.classList.add('open');
+    }
+
+    document.getElementById('btn-debate-prompt').addEventListener('click', openDebatePromptDrawer);
+    debateMotionText.addEventListener('click', openDebatePromptDrawer);
+
+    // Countdown Timer Logic
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function resetTimer(seconds = timerPreset) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerPreset = seconds;
+      timerLeft = seconds;
+      warnedAt10 = false;
+      debateTimerDisplay.textContent = formatTime(timerLeft);
+      debateTimerDisplay.classList.remove('warning');
+      btnTimerToggle.textContent = '▶';
+    }
+
+    document.querySelectorAll('.timer-mini-btn[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.playClick();
+        document.querySelectorAll('.timer-mini-btn[data-preset]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        resetTimer(parseInt(btn.dataset.preset, 10));
+      });
+    });
+
+    btnTimerToggle.addEventListener('click', () => {
+      SoundFX.playClick();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btnTimerToggle.textContent = '▶';
+      } else {
+        if (timerLeft <= 0) resetTimer(timerPreset);
+        btnTimerToggle.textContent = '❚❚';
+        timerInterval = setInterval(() => {
+          timerLeft--;
+          debateTimerDisplay.textContent = formatTime(Math.max(0, timerLeft));
+          if (timerLeft <= 10 && timerLeft > 0) {
+            debateTimerDisplay.classList.add('warning');
+            if (!warnedAt10) {
+              warnedAt10 = true;
+              SoundFX.playWarn();
+            }
+          }
+          if (timerLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btnTimerToggle.textContent = '▶';
+            SoundFX.playFinish();
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById('btn-timer-reset').addEventListener('click', () => {
+      SoundFX.playClick();
+      resetTimer(timerPreset);
+    });
+
+    // Declare Winner Overlay
+    const modalWinner = document.getElementById('modal-winner');
+    document.getElementById('btn-declare-winner').addEventListener('click', () => {
+      SoundFX.playLock();
+      const nameA = document.getElementById('team-a-name').value || 'TEAM A';
+      const nameB = document.getElementById('team-b-name').value || 'TEAM B';
+      const card = document.getElementById('winner-card');
+      const winName = document.getElementById('winner-name');
+      const winScore = document.getElementById('winner-score');
+
+      let bg = '#18181b';
+      if (debateScores.a > debateScores.b) {
+        winName.textContent = nameA;
+        bg = debateColors.a;
+      } else if (debateScores.b > debateScores.a) {
+        winName.textContent = nameB;
+        bg = debateColors.b;
+      } else {
+        winName.textContent = debateLang === 'bm' ? 'SERI / DRAW' : 'IT’S A DRAW!';
+      }
+
+      card.style.backgroundColor = bg;
+      card.style.color = getContrastColor(bg);
+      winScore.textContent = `${debateScores.a} — ${debateScores.b}`;
+      modalWinner.classList.add('open');
+    });
+
+    document.getElementById('btn-winner-close').addEventListener('click', () => modalWinner.classList.remove('open'));
+    document.getElementById('btn-winner-next').addEventListener('click', () => {
+      SoundFX.playClick();
+      modalWinner.classList.remove('open');
+      debateScores = { a: 0, b: 0 };
+      updateDebateScores();
+      debateMotionIdx = (debateMotionIdx + 1) % getDebateList().length;
+      renderDebateMotion();
+      resetTimer(timerPreset);
+    });
+
+    document.getElementById('btn-debate-back').addEventListener('click', () => {
+      SoundFX.playClick();
+      clearInterval(timerInterval);
+      timerInterval = null;
+      showScreen('screen-sub');
+    });
+
+    /* ==========================================================================
+       7. BOOTSTRAP & PWA SERVICE WORKER
+       ========================================================================== */
     window.addEventListener('resize', renderWheel);
 
     window.onload = function () {
