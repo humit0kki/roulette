@@ -13,12 +13,12 @@ async function generateTopics(apiKey, theme = "food", existing = []) {
     contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
     generationConfig: {
       responseMimeType: "application/json",
-      temperature: 1.0
+      temperature: 1.25
     }
   });
 
     const endpoints = [
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`
   ];
 
   let lastError = null;
