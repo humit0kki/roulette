@@ -1,8 +1,8 @@
 async function generateTopics(apiKey, theme = "food", existing = []) {
   const prompts = {
-    podcast: `Generate 100 fresh, light podcast topics in English or casual Manglish for Malaysian young adults. Mix relatable Malaysian moments, education, economics/personal finance, adulting, students, study and culture. Keep each under 10 words.`,
+    podcast: `Generate 100 fresh, light podcast topics in English or casual Manglish for Malaysian young adults. Mix relatable Malaysian moments, education, economics/personal finance, adulting, students, study, lifestyle, pop culture, and culture. Keep each under 10 words.`,
     food: `Generate 100 Malaysian food or viral makan ideas (mix of local staples, mamak, kedai tomyam, viral cafes, fast food, desserts, or funny ones like "Masak Sendiri" / "Diet Dulu"). Keep each short (1-4 words).`,
-    word: `Generate 100 everyday English single words that are interesting and versatile enough to be a theme for an essay, storytelling, or game (like "Movies", "Love", "Artist", "Experience", "Angry"). Mix common nouns, emotions, and life concepts. Avoid obscure, archaic, or overly academic words. Strictly 1 word per item.`
+    word: `Generate 100 relatable, everyday English single words that are interesting and versatile enough to be a theme for an essay, storytelling, or game (like "Movies", "Love", "Artist", "Experience", "Angry"). Mix common nouns, emotions, and life concepts. Avoid obscure, archaic, or overly academic words. Strictly 1 word per item.`
   };
 
   const basePrompt = prompts[theme] || prompts.word;
@@ -17,13 +17,12 @@ async function generateTopics(apiKey, theme = "food", existing = []) {
     }
   });
 
-    const endpoints = [
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`
-  ];
-
+  // Cuba flash dulu (kualiti lagi padu), kalau limit/error terus fallback ke flash-lite
+  const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
   let lastError = null;
 
-  for (const url of endpoints) {
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -35,7 +34,7 @@ async function generateTopics(apiKey, theme = "food", existing = []) {
 
     if (res.ok && rawText) {
       const cleanText = rawText.replace(/^```json\s*|\s*```$/g, "").trim();
-      return { items: JSON.parse(cleanText) };
+      return { items: JSON.parse(cleanText), model };
     }
 
     lastError = data?.error?.message || `HTTP ${res.status}`;
