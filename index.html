@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Roulette! Studio" />
   <meta name="theme-color" content="#09090b" />
   <title>Roulette! Studio — Language & Critical Thinking Studio</title>
@@ -241,18 +241,109 @@
       gap: 6px;
       padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      backdrop-filter:none;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: none;
       -webkit-backdrop-filter: none;
+      filter: none;
+      opacity: 1;
+      -webkit-font-smoothing: antialiased;
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 600;
       letter-spacing: 0.07em;
       text-transform: uppercase;
       white-space: nowrap;
-      color: var(--text);
+      color: #f4f4f5;
       transition: transform 0.22s var(--spring), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-btn:hover {
+      background: #27272a;
+      border-color: rgba(255, 255, 255, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .glass-btn:active { transform: scale(0.95); }
+
+    .glass-btn.primary {
+      background: #f1efe9;
+      color: #09090b;
+      border-color: #f1efe9;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .glass-btn.primary:hover {
+      box-shadow: none;
+      transform: translateY(-1.5px);
+    }
+
+    .glass-btn.icon-only {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-size: 13px;
+    }
+
+    .level-bar {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      filter: none;
+      opacity: 1;
+    }
+
+    .level-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      filter: none;
+      opacity: 1;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .level-pill:hover { color: #f4f4f5; }
+    .level-pill.active {
+      background: #f1efe9;
+      color: #09090b;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    .top-bar,
+    .hub-header,
+    .debate-top-bar {
+      position: relative;
+      z-index: 200;
+      isolation: isolate;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: max(12px, var(--safe-top)) max(14px, var(--safe-right)) 10px max(14px, var(--safe-left));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #09090b;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      filter: none;
+      mask-image: none;
+      -webkit-mask-image: none;
     }
 
     .glass-btn:hover {
@@ -325,8 +416,8 @@
       padding: max(12px, var(--safe-top)) max(14px, var(--safe-right)) 10px max(14px, var(--safe-left));
       border-bottom: 1px solid var(--border);
       background: rgba(9, 9, 11, 0.96);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
 
     @media (min-width: 768px) {
@@ -604,6 +695,7 @@
 
     .wheel-viewport {
       position: relative;
+      z-index: 1;
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
@@ -647,8 +739,8 @@
       box-shadow:
         0 0 42px rgba(244, 242, 237, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       pointer-events: none;
       z-index: 5;
       transition: transform 0.25s var(--spring), border-color 0.25s ease, box-shadow 0.25s ease;
@@ -1071,8 +1163,8 @@
       font-weight: 700;
       background: rgba(128, 128, 128, 0.22);
       border: 1px solid currentColor;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       transition: transform 0.18s var(--spring), background 0.18s ease;
     }
 
@@ -1420,9 +1512,9 @@
       <div class="orbit-ring r3"></div>
     </div>
     <div class="welcome-center">
-      <div class="studio-kicker">KSSM • MUET • CRITICAL THINKING</div>
+      <div class="studio-kicker">KSSM • UNIVERSITY • CRITICAL THINKING</div>
       <h1 class="welcome-title">Roulette!</h1>
-      <p class="welcome-sub">Language &amp; Critical Thinking Studio — spontan untuk karangan, lisan, peribahasa, dan arena debat.</p>
+      <p class="welcome-sub">Language &amp; Critical Thinking Studio — writing, public speaking, and discussion tool for everyone at all level.</p>
       <button id="btn-start" class="start-pill-btn">[ START ]</button>
     </div>
   </section>
@@ -1439,8 +1531,8 @@
     <div class="hub-scroll">
       <div class="hub-container">
         <div class="hub-intro">
-          <h2>Pilih Kategori Utama</h2>
-          <p>Pilih modul bahasa atau pengundi giliran kelas</p>
+          <h2>Pick Main Category</h2>
+          <p>Pick module</p>
         </div>
 
         <button class="hub-card" data-main="bm">
@@ -1488,27 +1580,27 @@
         <button id="btn-back-categories" class="glass-btn">[ ← BACK ]</button>
         <div id="subtopic-top-level-bar" class="level-bar">
           <button class="level-pill" data-level="kssm">SPM</button>
-          <button class="level-pill" data-level="muet">MUET</button>
-          <button class="level-pill" data-level="santai">SANTAI</button>
+          <button class="level-pill" data-level="university">UNIVERSITY</button>
+          <button class="level-pill" data-level="general">GENERAL</button>
         </div>
       </div>
       <div class="top-bar-group">
-        <button class="glass-btn btn-open-giliran">🎲 GILIRAN</button>
+        <button class="glass-btn btn-open-turn">🎲 TURN</button>
         <button class="glass-btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
       </div>
     </header>
     <div class="hub-scroll">
       <div class="hub-container">
         <div class="hub-intro">
-          <h2 id="subtopic-heading">Pilih Mod Latihan</h2>
+          <h2 id="subtopic-heading">Pick mode</h2>
           <p id="subtopic-subheading">Tetapkan aras pembelajaran mengikut sasaran pelajar</p>
         </div>
 
         <div id="subtopic-level-wrap" class="tier-wrap">
           <div class="level-bar" role="group" aria-label="Aras Pembelajaran">
             <button class="level-pill" data-level="kssm">SPM / KSSM</button>
-            <button class="level-pill" data-level="muet">MUET / UNI</button>
-            <button class="level-pill" data-level="santai">SANTAI</button>
+            <button class="level-pill" data-level="university">UNIVERSITY / UNI</button>
+            <button class="level-pill" data-level="general">GENERAL</button>
           </div>
           <span id="tier-caption" class="tier-caption">Aras Sekolah Menengah (KSSM / SPM)</span>
         </div>
@@ -1527,8 +1619,8 @@
         <button id="btn-back-subtopics" class="glass-btn">[ ← BACK ]</button>
         <div id="wheel-level-bar" class="level-bar">
           <button class="level-pill" data-level="kssm">SPM</button>
-          <button class="level-pill" data-level="muet">MUET</button>
-          <button class="level-pill" data-level="santai">SANTAI</button>
+          <button class="level-pill" data-level="university">UNIVERSITY</button>
+          <button class="level-pill" data-level="general">GENERAL</button>
         </div>
       </div>
       <div class="top-bar-group">
@@ -1570,12 +1662,12 @@
         <button id="btn-debate-to-wheel" class="glass-btn">[ 🎡 WHEEL ]</button>
         <div id="debate-level-bar" class="level-bar">
           <button class="level-pill" data-level="kssm">SPM</button>
-          <button class="level-pill" data-level="muet">MUET</button>
-          <button class="level-pill" data-level="santai">SANTAI</button>
+          <button class="level-pill" data-level="muet">UNIVERSITY</button>
+          <button class="level-pill" data-level="santai">GENERAL</button>
         </div>
       </div>
       <div class="top-bar-group">
-        <button class="glass-btn btn-open-giliran">🎲 GILIRAN</button>
+        <button class="glass-btn btn-open-turn">🎲 TURN</button>
         <button class="glass-btn icon-only btn-sound-toggle" aria-label="Toggle Sound">🔊</button>
       </div>
     </header>
@@ -1596,7 +1688,7 @@
         </div>
 
         <div class="motion-hero-wrap">
-          <div id="debate-motion-text" class="motion-text">Usul perbahasan akan dipaparkan di sini.</div>
+          <div id="debate-motion-text" class="motion-text">Motion will be displayed here.</div>
         </div>
 
         <div class="motion-actions">
@@ -1698,24 +1790,24 @@
   <div id="modal-edit-giliran" class="overlay-backdrop center">
     <div class="drawer-sheet">
       <div class="drawer-header">
-        <span id="edit-modal-title" class="drawer-title">TETAPAN GILIRAN</span>
+        <span id="edit-modal-title" class="drawer-title">SETTING</span>
         <button id="btn-close-edit" class="glass-btn">[ ✕ ]</button>
       </div>
       <div id="edit-number-fields">
         <div class="range-row">
           <div class="modal-field">
-            <label class="guide-label" for="input-num-min">NOMBOR MULA</label>
+            <label class="guide-label" for="input-num-min">START NUMBER</label>
             <input id="input-num-min" class="modal-input" type="number" min="1" max="999" value="1" />
           </div>
           <div class="modal-field">
-            <label class="guide-label" for="input-num-max">NOMBOR AKHIR</label>
+            <label class="guide-label" for="input-num-max">LAST NUMBER</label>
             <input id="input-num-max" class="modal-input" type="number" min="2" max="999" value="35" />
           </div>
         </div>
       </div>
       <div id="edit-custom-fields" style="display:none;">
         <div class="modal-field">
-          <label class="guide-label" for="input-custom-list">SENARAI NAMA / PILIHAN (SATU SETIAP BARIS ATAU KOMA)</label>
+          <label class="guide-label" for="input-custom-list">NAME LIST / CHOICE (PUT COMMA OR PRESS ENTER)</label>
           <textarea id="input-custom-list" class="modal-textarea" placeholder="Ali&#10;Siti&#10;Mei Ling&#10;Arjun"></textarea>
         </div>
       </div>
@@ -1729,7 +1821,7 @@
   <div id="modal-quick-giliran" class="overlay-backdrop center">
     <div class="drawer-sheet">
       <div class="drawer-header">
-        <span class="drawer-title">🎲 QUICK GILIRAN PICKER</span>
+        <span class="drawer-title">🎲 QUICK TURN PICKER</span>
         <button id="btn-close-quick" class="glass-btn">[ ✕ ]</button>
       </div>
 
@@ -1741,11 +1833,11 @@
       <div id="qtab-number">
         <div class="range-row">
           <div class="modal-field">
-            <label class="guide-label" for="q-min">MULA</label>
+            <label class="guide-label" for="q-min">START</label>
             <input id="q-min" class="modal-input" type="number" min="1" max="999" value="1" />
           </div>
           <div class="modal-field">
-            <label class="guide-label" for="q-max">AKHIR</label>
+            <label class="guide-label" for="q-max">FINISH</label>
             <input id="q-max" class="modal-input" type="number" min="2" max="999" value="35" />
           </div>
         </div>
@@ -1753,7 +1845,7 @@
 
       <div id="qtab-list" style="display:none;">
         <div class="modal-field">
-          <label class="guide-label" for="q-list">NAMA / KUMPULAN (KOMA ATAU BARIS BARU)</label>
+          <label class="guide-label" for="q-list">NAME / GROUP (PUT COMMA OR PRESS ENTER)</label>
           <textarea id="q-list" class="modal-textarea" style="min-height:78px;" placeholder="Kumpulan 1, Kumpulan 2, Kumpulan 3, Kumpulan 4"></textarea>
         </div>
       </div>
@@ -1766,9 +1858,9 @@
         <button id="btn-quick-reset-pool" class="glass-btn" style="display:none;">[ ↻ RESET ]</button>
       </div>
 
-      <div id="quick-result-box" class="quick-giliran-result">Tekan SPIN untuk undi</div>
+      <div id="quick-result-box" class="quick-giliran-result">Press SPIN to vote</div>
 
-      <button id="btn-quick-spin" class="glass-btn primary" style="width:100%; padding:13px;">[ 🎲 SPIN GILIRAN ]</button>
+      <button id="btn-quick-spin" class="glass-btn primary" style="width:100%; padding:13px;">[ 🎲 SPIN THE TURN ]</button>
     </div>
   </div>
 
@@ -1898,13 +1990,13 @@
             'Peranan pengguna bijak dalam menangani kenaikan harga barangan keperluan',
             'Kebaikan menyokong produk buatan tempatan demi ekonomi negara'
           ],
-          muet: [
+          university: [
             'Cabaran ekonomi gig terhadap jaminan kerjaya dan perlindungan sosial graduan muda',
             'Kesan inflasi makanan dan kos sara hidup terhadap isi rumah M40 dan B40',
             'Transformasi digital PKS Malaysia dalam menghadapi persaingan serantau ASEAN',
             'Keberkesanan subsidi bersasar berbanding subsidi pukal dalam menstabilkan fiskal negara'
           ],
-          santai: [
+          umum: [
             'Kenapa susah sangat nak simpan RM10,000 pertama sebelum umur 25 tahun?',
             'Berbaloi ke beli barang berjenama demi kepuasan diri atau sekadar ikut trend?',
             'Budaya bayar ansuran (BNPL): Penyelamat bajet atau perangkap hutang senyap?',
@@ -1918,13 +2010,13 @@
             'Kepentingan menguasai bahasa Inggeris selain memartabatkan bahasa Melayu',
             'Langkah-langkah memupuk budaya membaca dalam kalangan generasi muda'
           ],
-          muet: [
+          university: [
             'Relevansi pendidikan teknikal dan vokasional (TVET) dalam memenuhi keperluan industri berteknologi tinggi',
             'Integrasi kecerdasan buatan (AI) dalam pentaksiran universiti: Ancaman integriti atau pemangkin inovasi?',
             'Ketidakpadanan kemahiran graduan universiti dengan kehendak pasaran buruh semasa',
             'Jurang akses pendidikan berkualiti antara kawasan bandar dengan pedalaman Malaysia'
           ],
-          santai: [
+          umum: [
             'Subjek sekolah mana yang patut diajar secara praktikal untuk kehidupan dewasa sebenar?',
             'Belajar sendiri melalui YouTube dan kursus dalam talian: Mampukah ganti ijazah?',
             'Kenapa ramai orang lupa hampir semua formula sekolah selepas tamat peperiksaan?',
@@ -1938,13 +2030,13 @@
             'Peranan rakan sebaya dalam mempengaruhi sahsiah dan pencapaian murid',
             'Kepentingan pengurusan masa yang sistematik antara ulang kaji dan rehat'
           ],
-          muet: [
+          university: [
             'Keseimbangan antara penglibatan aktiviti persatuan dengan pencapaian akademik mahasiswa',
             'Fenomena sindrom penyamar (imposter syndrome) dalam kalangan pelajar cemerlang universiti',
             'Kesan budaya persaingan melampau terhadap kesihatan mental pelajar pra-universiti',
             'Keperluan sokongan kaunseling profesional yang lebih mudah diakses di institusi pengajian tinggi'
           ],
-          santai: [
+          umum: [
             'Belajar berkumpulan di kafe: Betul-betul produktif atau lebih banyak berborak?',
             'Ulang kaji saat akhir (last-minute study): Bakat semula jadi atau punca stres?',
             'Nota tulisan tangan yang cantik vs nota digital ringkas: Mana lebih berkesan?',
@@ -1958,13 +2050,13 @@
             'Langkah menjaga keselamatan diri ketika melayari internet dan media sosial',
             'Kebaikan meluangkan masa berkualiti bersama keluarga tanpa gangguan gajet'
           ],
-          muet: [
+          university: [
             'Kebergantungan masyarakat bandar terhadap kenderaan persendirian dan kesannya kepada kualiti hidup',
             'Krisis pembaziran makanan di Malaysia dan tanggungjawab pengguna serta industri hospitaliti',
             'Keperluan reka bentuk bandar mesra pejalan kaki dan pengangkutan awam bersepadu',
             'Kesan pencemaran mikroplastik terhadap rantaian makanan dan kesihatan awam'
           ],
-          santai: [
+          umum: [
             'Budaya lepak lewat malam di kedai mamak: Tradisi sosial atau tabiat kurang sihat?',
             'Kenapa orang Malaysia sanggup beratur dua jam semata-mata nak cuba makanan tular?',
             'Detoks digital hujung minggu: Mampukah kita hidup 24 jam tanpa telefon pintar?',
@@ -1978,13 +2070,13 @@
             'Kesan budaya hiburan luar terhadap minat remaja terhadap seni warisan tempatan',
             'Kepentingan menapis kandungan hiburan sebelum dikongsi kepada rakan-rakan'
           ],
-          muet: [
+          university: [
             'Fenomena budaya tular (viral) dan kesannya terhadap pemikiran rasional masyarakat digital',
             'Budaya boikot siber (cancel culture): Akauntabiliti sosial atau penghakiman melampau?',
             'Algoritma media sosial dan kesannya terhadap penyempitan pandangan (echo chamber) belia',
             'Potensi industri kreatif dan animasi tempatan menembusi pasaran antarabangsa'
           ],
-          santai: [
+          umum: [
             'Adakah budaya FOMO membuatkan generasi muda sukar rasa puas dengan hidup sendiri?',
             'Menonton siri secara maraton (binge-watching) vs tunggu episod baharu setiap minggu',
             'Kenapa lagu-lagu era 90-an dan 2000-an masih lagi melekat di hati ramai orang?',
@@ -1998,13 +2090,13 @@
             'Peranan aktiviti kesukarelawanan dalam membentuk remaja yang prihatin',
             'Cara membanteras gejala buli di sekolah dan di alam maya secara menyeluruh'
           ],
-          muet: [
+          university: [
             'Persediaan Malaysia menghadapi status negara menua menjelang tahun 2030',
             'Cabaran integrasi sosial dan pemeliharaan keharmonian kaum dalam era maklumat pantas',
             'Ketidaksamaan akses penjagaan kesihatan mental antara komuniti bandar dengan luar bandar',
             'Peranan badan bukan kerajaan (NGO) dalam memperkasa komuniti terpinggir'
           ],
-          santai: [
+          umum: [
             'Mengapa ramai orang dewasa semakin susah mencari kawan rapat baharu selepas tamat belajar?',
             'Budaya kerja terlalu keras (hustle culture): Tanda rajin atau punca hilang nikmat hidup?',
             'Jiran di kondominium: Kenapa ramai lebih selesa tutup pintu daripada bertegur sapa?',
@@ -2022,7 +2114,7 @@
             'Kerajaan patut mewajibkan cukai lebih tinggi ke atas makanan segera dan minuman bergula.',
             'Membeli barangan buatan tempatan adalah tanggungjawab moral setiap warganegara.'
           ],
-          muet: [
+          university: [
             'Ekonomi gig memberi lebih banyak mudarat jangka panjang berbanding manfaat kepada graduan muda.',
             'Gaji minimum nasional perlu diselaraskan mengikut kos sara hidup negeri dan bukannya kadar seragam.',
             'Automasi dan AI akan mewujudkan lebih banyak peluang kerjaya baharu berbanding kehilangan pekerjaan.',
@@ -2042,13 +2134,13 @@
             'Sains dan Matematik di sekolah menengah wajar diajar sepenuhnya dalam bahasa Inggeris.',
             'Pakaian seragam sekolah masih relevan untuk memupuk kesamarataan dalam kalangan murid.'
           ],
-          muet: [
+          university: [
             'Pentaksiran berterusan jauh lebih adil berbanding peperiksaan berpusat tunggal dalam menentukan masa depan pelajar.',
             'Institusi pengajian tinggi wajar membenarkan penggunaan AI secara terbuka dengan syarat deklarasi etika.',
             'Tempoh pengajian ijazah sarjana muda patut dipendekkan dengan memberi fokus kepada latihan industri.',
             'Pendidikan tinggi percuma untuk semua akan membebankan kewangan negara dalam jangka panjang.'
           ],
-          santai: [
+          umum: [
             'Ijazah universiti bukan lagi jaminan utama kejayaan kerjaya pada abad ke-21.',
             'Waktu persekolahan di Malaysia wajar dimulakan pada jam 9 pagi demi kualiti tidur pelajar.',
             'Kerja berkumpulan di sekolah dan universiti lebih banyak melatih kesabaran daripada ilmu sebenar.',
@@ -2062,13 +2154,13 @@
             'Kelas tuisyen berbayar mewujudkan ketidakadilan pendidikan antara pelajar bandar dan luar bandar.',
             'Pelajar sekolah menengah wajar dihadkan masa penggunaan media sosial oleh ibu bapa.'
           ],
-          muet: [
+          university: [
             'Pelajar universiti wajar mengambil tahun rehat (gap year) sebelum memasuki alam pekerjaan.',
             'Sistem penarafan CGPA semata-mata gagal mencerminkan potensi sebenar seorang graduan.',
             'Kehadiran kuliah fizikal tidak lagi perlu diwajibkan apabila rakaman digital tersedia.',
             'Mahasiswa yang bekerja sambilan memperoleh kelebihan daya saing lebih tinggi berbanding pelajar sepenuh masa.'
           ],
-          santai: [
+          umum: [
             'Belajar secara bersendirian jauh lebih berkesan daripada sesi ulang kaji berkumpulan.',
             'Mengambil cuti rehat mental (mental health day) wajar dibenarkan untuk pelajar tanpa surat doktor.',
             'Tekanan untuk sentiasa kelihatan berjaya di media sosial lebih memudaratkan daripada tekanan peperiksaan.',
@@ -2082,13 +2174,13 @@
             'Penjualan minuman tenaga berkafein tinggi patut diharamkan kepada remaja bawah 18 tahun.',
             'Aktiviti riadah luar rumah lebih baik daripada bersenam di gimnasium tertutup.'
           ],
-          muet: [
+          university: [
             'Caj kesesakan jalan raya wajar diperkenalkan di pusat bandar utama bagi menggalakkan pengangkutan awam.',
             'Pembaziran makanan oleh restoran dan hotel patut dikenakan denda mandatori oleh pihak berkuasa.',
             'Peralihan kepada kenderaan elektrik (EV) di Malaysia terlalu awal tanpa prasarana pengecasan menyeluruh.',
             'Dasar empat hari bekerja seminggu wajar dilaksanakan di sektor awam dan swasta Malaysia.'
           ],
-          santai: [
+          umum: [
             'Bekerja dari rumah (remote work) jauh lebih produktif berbanding bekerja di pejabat.',
             'Menetap di pinggir bandar yang tenang lebih membahagiakan daripada tinggal di pusat bandar.',
             'Aplikasi penghantaran makanan membuatkan generasi muda semakin malas memasak sendiri.',
@@ -2102,13 +2194,13 @@
             'Permainan e-sukan wajar diiktiraf secara rasmi sebagai aktiviti kokurikulum di sekolah.',
             'Filem dan drama tempatan perlu mengetengahkan lebih banyak unsur budaya Malaysia berbanding hiburan semata-mata.'
           ],
-          muet: [
+          university: [
             'Kebebasan bersuara di media sosial memerlukan kawal selia undang-undang yang lebih ketat.',
             'Platform media sosial wajar dipertanggungjawabkan secara undang-undang atas penyebaran berita palsu.',
             'Budaya tular memberi lebih banyak suara kepada golongan terpinggir berbanding saluran media tradisional.',
             'Kandungan video pendek (short-form video) merosakkan keupayaan pemikiran mendalam generasi digital.'
           ],
-          santai: [
+          umum: [
             'Budaya memuja selebriti dan pempengaruh secara melampau membawa lebih banyak keburukan.',
             'Media sosial hari ini lebih banyak mencipta rasa sunyi daripada menghubungkan manusia.',
             'Kualiti muzik dan filem generasi dahulu jauh lebih bermakna daripada karya zaman sekarang.',
@@ -2122,13 +2214,13 @@
             'Semangat kejiranan di bandar semakin luntur kerana sikap individualistik masyarakat moden.',
             'Penggunaan kamera litar tertutup (CCTV) di kawasan awam lebih banyak membawa kebaikan daripada isu privasi.'
           ],
-          muet: [
+          university: [
             'Umur persaraan wajib wajar dinaikkan sejajar dengan peningkatan jangka hayat rakyat Malaysia.',
             'Tanggungjawab menjaga warga emas wajar dikongsi secara seimbang antara keluarga dengan fasiliti negara.',
             'Kuota perwakilan belia wajar diwajibkan dalam badan pembuat dasar di peringkat tempatan dan nasional.',
             'Pembangunan pesat bandar mengorbankan ruang hijau dan kesihatan psikologi penduduk.'
           ],
-          santai: [
+          umum: [
             'Persahabatan dalam talian boleh menjadi sama ikhlas dan bermakna seperti persahabatan dunia nyata.',
             'Generasi muda wajar berpindah keluar dari rumah ibu bapa sebaik sahaja mula bekerja.',
             'Masyarakat kita terlalu cepat menghakimi seseorang berdasarkan satu kesilapan di internet.',
@@ -2154,7 +2246,7 @@
             'Seperti katak di bawah tempurung',
             'Berakit-rakit ke hulu, berenang-renang ke tepian'
           ],
-          muet: [
+          university: [
             'Yang pipih tidak datang melayang, yang bulat tidak datang bergolek',
             'Tak lapuk dek hujan, tak lekang dek panas',
             'Menarik rambut dalam tepung, tepung tidak berselerak, rambut tidak putus',
@@ -2168,7 +2260,7 @@
             'Alah bisa tegal biasa',
             'Cendawan tumbuh selepas hujan'
           ],
-          santai: [
+          umum: [
             'Ukur baju di badan sendiri',
             'Indah khabar daripada rupa',
             'Sambil menyelam minum air',
@@ -2194,13 +2286,13 @@
             'Smart consumer habits to cope with rising prices of daily necessities',
             'Why supporting local Malaysian brands strengthens our national economy'
           ],
-          muet: [
+          university: [
             'The rise of the gig economy: Empowerment or precarious employment for fresh graduates?',
             'Impact of food inflation and living costs on middle- and lower-income urban households',
             'Digital transformation of Malaysian SMEs in an increasingly competitive ASEAN market',
             'Evaluating targeted subsidies versus blanket subsidies for long-term fiscal sustainability'
           ],
-          santai: [
+          general: [
             'Why saving your first RM10,000 in your twenties feels harder than ever',
             'Is buying luxury brands about lasting quality or chasing social validation?',
             'Buy-Now-Pay-Later apps: Helpful budgeting tool or a silent debt trap?',
@@ -2214,13 +2306,13 @@
             'Why mastering both English and Bahasa Melayu opens wider global opportunities',
             'Creative ways to revive a genuine reading culture among Malaysian teenagers'
           ],
-          muet: [
+          university: [
             'Generative AI in higher education: Rethinking assessment in an era of instant answers',
             'Bridging the graduate skill mismatch between university curricula and industry demands',
             'Elevating TVET as a premier pathway for high-tech industrial growth',
             'Closing the urban-rural digital and educational equity gap in Malaysia'
           ],
-          santai: [
+          general: [
             'Practical life skills every high school should teach before graduation day',
             'Self-learning via YouTube and online bootcamps: Can it replace a traditional degree?',
             'Why do we forget most textbook formulas the week after final exams end?',
@@ -2234,13 +2326,13 @@
             'The power of positive peer circles in shaping student character and discipline',
             'Building a realistic daily study routine without sacrificing rest and hobbies'
           ],
-          muet: [
+          university: [
             'Navigating imposter syndrome among high-achieving university students',
             'Balancing campus leadership, part-time work, and academic excellence without burnout',
             'How hyper-competitive grading cultures affect student mental health and collaboration',
             'Expanding accessible, stigma-free mental health counseling on university campuses'
           ],
-          santai: [
+          general: [
             'Study sessions at aesthetic cafes: Genuine productivity or expensive procrastination?',
             'Last-minute exam cramming: Adrenaline superpower or recipe for disaster?',
             'Color-coded handwritten notes vs minimalist digital notes: Which actually works?',
@@ -2254,13 +2346,13 @@
             'Practicing balanced nutrition and active exercise in a fast-food world',
             'Protecting personal privacy and staying safe from online scams'
           ],
-          muet: [
+          university: [
             'Urban traffic congestion and the urgent need for reliable first-and-last-mile public transit',
             'Tackling Malaysia’s food waste crisis across households, restaurants, and supply chains',
             'Designing walkable, climate-resilient cities that prioritize people over private cars',
             'Microplastic pollution and its silent threat to food safety and public health'
           ],
-          santai: [
+          general: [
             'Why making close friends as an adult feels way harder than it was in school',
             'Late-night mamak culture: Beloved Malaysian bonding ritual or unhealthy habit?',
             'Would you survive a 48-hour weekend completely offline without your smartphone?',
@@ -2274,13 +2366,13 @@
             'Keeping traditional arts and local heritage alive in the age of global streaming',
             'Developing critical media literacy before sharing viral posts online'
           ],
-          muet: [
+          university: [
             'Algorithmic echo chambers and the polarization of modern pop-culture discourse',
             'Cancel culture online: Genuine public accountability or disproportionate mob justice?',
             'How short-form content algorithms are reshaping attention spans and deep reading',
             'The global potential of Malaysian animation, film, and indie creative industries'
           ],
-          santai: [
+          general: [
             'Has binge-watching ruined the excitement of waiting week-to-week for a great series?',
             'Why FOMO makes it so hard to feel content with an ordinary, peaceful life',
             'Are 90s and 2000s playlists genuinely better, or is it just pure nostalgia?',
@@ -2294,13 +2386,13 @@
             'Respecting and caring for senior citizens in fast-paced modern families',
             'Stopping school bullying and cyberbullying through collective student action'
           ],
-          muet: [
+          university: [
             'Preparing healthcare and urban infrastructure for Malaysia’s aging population',
             'Safeguarding multicultural harmony in an era of rapid digital misinformation',
             'Addressing unequal access to mental healthcare between urban and rural communities',
             'The vital role of NGOs and civic tech in empowering underserved communities'
           ],
-          santai: [
+          general: [
             'Why hustle culture makes people feel guilty whenever they take a break',
             'High-rise condo living: Why do we barely know the neighbors next door?',
             'Grand traditional weddings vs intimate minimalist ceremonies: Which makes more sense?',
@@ -2318,13 +2410,13 @@
             'Governments should impose higher taxes on fast food and sugary beverages.',
             'Buying locally made products is a civic duty for every citizen.'
           ],
-          muet: [
+          university: [
             'The gig economy harms long-term career mobility more than it helps young graduates.',
             'Minimum wages should be tailored to regional living costs rather than a single national rate.',
             'AI and automation will create more high-value careers than the jobs they displace.',
             'Blanket subsidies should be abolished in favor of targeted cash transfers.'
           ],
-          santai: [
+          general: [
             'Going 100% cashless leaves older generations and small hawkers behind.',
             'Renting long-term is smarter than locking into a 35-year housing mortgage.',
             'Working abroad for higher pay does not make someone less loyal to their country.',
@@ -2338,13 +2430,13 @@
             'Science and Mathematics in secondary schools should be taught fully in English.',
             'School uniforms remain essential for promoting equality among students.'
           ],
-          muet: [
+          university: [
             'Continuous coursework assessment is fairer than high-stakes standardized final exams.',
             'Universities should allow open AI usage in assignments with mandatory transparency disclosures.',
             'Undergraduate degrees should be shortened to prioritize paid industry apprenticeships.',
             'Universal free higher education is financially unsustainable for developing economies.'
           ],
-          santai: [
+          general: [
             'A university degree is no longer the primary ticket to career success.',
             'High schools should start at 9 AM to match teenage sleep biology.',
             'Group assignments teach patience with people more than actual subject mastery.',
@@ -2358,13 +2450,13 @@
             'Paid private tuition widens inequality between wealthy and lower-income students.',
             'Parents should enforce strict daily screen-time limits for teenagers.'
           ],
-          muet: [
+          university: [
             'University graduates should take a structured gap year before entering full-time work.',
             'CGPA alone fails to capture a graduate’s real-world problem-solving potential.',
             'Compulsory physical lecture attendance is obsolete when recorded lectures exist.',
             'Students who work part-time during university gain a stronger edge than full-time scholars.'
           ],
-          santai: [
+          general: [
             'Studying solo is far more effective than group study sessions.',
             'Students should be granted mental health days off without requiring a medical certificate.',
             'Social media comparison hurts student confidence more than tough exams do.',
@@ -2378,13 +2470,13 @@
             'High-caffeine energy drinks should be banned for anyone under 18.',
             'Outdoor sports are healthier for teenagers than indoor gym workouts.'
           ],
-          muet: [
+          university: [
             'Congestion pricing should be introduced in major city centers to fund public transit.',
             'Restaurants and hotels should face mandatory fines for preventable food waste.',
             'Pushing electric vehicles aggressively is premature without nationwide charging equity.',
             'A four-day workweek should be adopted across both public and private sectors.'
           ],
-          santai: [
+          general: [
             'Remote and hybrid work make people happier and more productive than full-time office work.',
             'Living in a quiet suburb beats living in the heart of a bustling city.',
             'Food delivery apps have made our generation too lazy to cook basic meals.',
@@ -2398,13 +2490,13 @@
             'Competitive esports should be recognized as an official school co-curricular club.',
             'Local films and series should prioritize cultural storytelling over viral trends.'
           ],
-          muet: [
+          university: [
             'Social media platforms should be legally liable for algorithmic amplification of misinformation.',
             'Free speech online requires stricter legal guardrails against coordinated hate speech.',
             'Viral culture empowers marginalized voices more effectively than legacy media ever did.',
             'Short-form video platforms are eroding our collective capacity for deep critical thought.'
           ],
-          santai: [
+          general: [
             'Celebrity and influencer worship does more harm than good to young fans.',
             'Modern social media creates more loneliness than genuine connection.',
             'Movies and music from past decades had more soul than today’s algorithm-driven hits.',
@@ -2418,13 +2510,13 @@
             'Modern urban lifestyles have eroded traditional Malaysian neighborhood spirit.',
             'Public CCTV networks improve community safety enough to outweigh privacy concerns.'
           ],
-          muet: [
+          university: [
             'The mandatory retirement age should be raised to match longer life expectancies.',
             'Elderly care should be a shared national infrastructure duty rather than solely a family burden.',
             'Youth representation quotas should be mandatory in local and national policymaking bodies.',
             'Rapid urban development sacrifices green spaces and resident mental well-being.'
           ],
-          santai: [
+          general: [
             'Online friendships can be just as loyal and meaningful as in-person friendships.',
             'Young adults should move out of their parents’ home as soon as they start working.',
             'Society is far too quick to ruin someone’s reputation over one online mistake.',
@@ -2440,11 +2532,11 @@
             'Midnight', 'Footsteps', 'Bridge', 'Lantern', 'Compass', 'Storm',
             'Envelope', 'Echo', 'Horizon', 'Keyhole', 'Shadow', 'Promise'
           ],
-          muet: [
+          university: [
             'Catalyst', 'Dichotomy', 'Resilience', 'Paradox', 'Equilibrium', 'Momentum',
             'Threshold', 'Sovereignty', 'Ephemeral', 'Synthesis', 'Integrity', 'Paradigm'
           ],
-          santai: [
+          general: [
             'Nostalgia', 'Plot Twist', 'Deja Vu', 'Serendipity', 'Daydream', 'Detour',
             'Algorithm', 'Unplugged', 'Wanderlust', 'Afterglow', 'Wildcard', 'Reset'
           ]
@@ -2469,10 +2561,10 @@
       eliminateOnSpin: false,
       numMin: 1,
       numMax: 35,
-      customList: ['Kumpulan 1', 'Kumpulan 2', 'Kumpulan 3', 'Kumpulan 4', 'Kumpulan 5', 'Kumpulan 6'],
+      customList: ['Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5', 'Group 6'],
       // Debate Arena state
       motion: null,
-      teamA: { name: 'PENCADANG', color: '#17376e', score: 0, winner: false },
+      teamA: { name: 'KERAJAAN', color: '#17376e', score: 0, winner: false },
       teamB: { name: 'PEMBANGKANG', color: '#7f1d1d', score: 0, winner: false },
       timerDuration: 120,
       timerRemaining: 120,
@@ -2484,8 +2576,8 @@
 
     const TIER_DESCRIPTIONS = {
       kssm: 'Aras Sekolah Menengah (KSSM / SPM / CEFR B1–B2)',
-      muet: 'Aras Pra-Universiti, MUET (Band 4–5+) & Mahasiswa',
-      santai: 'Aras Umum, Perbualan Santai & Podcast'
+      university: 'Aras Pra-Universiti, MUET (Band 4–5+) & Mahasiswa',
+      umum: 'Aras Umum, Perbualan Santai & Podcast'
     };
 
     /* ==========================================================================
@@ -2494,7 +2586,7 @@
     const GEMINI_API_KEY = ""; // Automatically injected in Canvas runtime if empty
 
     async function callGeminiDirect(promptText, responseSchema) {
-      const models = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
+      const models = ['gemini-3.5-flash', 'gemini-3-flash-preview'];
       for (const model of models) {
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
@@ -2543,8 +2635,8 @@
       const langLabel = payload.lang === 'bm' ? 'Bahasa Melayu' : 'English';
       const levelGuide = {
         kssm: 'Malaysian Secondary School (KSSM / SPM / CEFR B1-B2)',
-        muet: 'Pre-University / MUET (Band 4-5+) / University Students',
-        santai: 'General Audience / Casual Podcast / Modern Life'
+        university: 'Pre-University / MUET (Band 4-5+) / University Students',
+        general: 'General Audience / Casual Podcast / Modern Life'
       }[payload.level] || 'KSSM / SPM';
 
       if (payload.mode === 'topics') {
@@ -2916,7 +3008,7 @@ Return JSON with:
     }
 
     function setLearningLevel(newLevel) {
-      if (!['kssm', 'muet', 'santai'].includes(newLevel)) return;
+      if (!['kssm', 'university', 'general'].includes(newLevel)) return;
       state.level = newLevel;
       localStorage.setItem('roulette_level', newLevel);
 
@@ -3407,7 +3499,7 @@ Return JSON with:
       const isBM = state.mainCat === 'bm';
 
       state.teamA = {
-        name: isBM ? 'PENCADANG' : 'PRO',
+        name: isBM ? 'KERAJAAN' : 'PRO',
         color: '#17376e',
         score: 0,
         winner: false
@@ -3598,7 +3690,7 @@ Return JSON with:
             <div class="guide-hook-box">${escapeHTML(idea.hook || '')}</div>
           </div>
           <div class="guide-section">
-            <div class="guide-label">${isBM ? 'HUJAH PENCADANG (PRO)' : 'PROPOSITION ARGUMENTS (PRO)'}</div>
+            <div class="guide-label">${isBM ? 'HUJAH KERAJAAN (PRO)' : 'PROPOSITION ARGUMENTS (PRO)'}</div>
             <ul class="guide-list">${(idea.pro || []).map(p => `<li>${escapeHTML(p)}</li>`).join('')}</ul>
           </div>
           <div class="guide-section">
@@ -3675,7 +3767,7 @@ Return JSON with:
 
     function openGiliranEditModal() {
       const isNum = state.subCat === 'number';
-      document.getElementById('edit-modal-title').textContent = isNum ? 'TETAPAN JULAT NOMBOR' : 'SUNTING SENARAI GILIRAN';
+      document.getElementById('edit-modal-title').textContent = isNum ? 'NUMBER RANGE SETTING' : 'EDIT QUEUE LIST';
       document.getElementById('edit-number-fields').style.display = isNum ? 'block' : 'none';
       document.getElementById('edit-custom-fields').style.display = isNum ? 'none' : 'block';
 
@@ -3686,10 +3778,10 @@ Return JSON with:
         document.getElementById('input-custom-list').value = state.customList.join('\n');
       }
 
-      document.getElementById('modal-edit-giliran').classList.add('open');
+      document.getElementById('modal-edit-queue').classList.add('open');
     }
 
-    // Quick Giliran Picker Modal
+    // Quick Turn Picker Modal
     let quickTab = 'number';
     let quickEliminate = false;
     let quickEliminatedSet = new Set();
@@ -3707,14 +3799,14 @@ Return JSON with:
       } else {
         const raw = document.getElementById('q-list').value;
         pool = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-        if (pool.length === 0) pool = ['Kumpulan 1', 'Kumpulan 2', 'Kumpulan 3', 'Kumpulan 4'];
+        if (pool.length === 0) pool = ['Group 1', 'Group 2', 'Group 3', 'Group 4'];
       }
 
       const available = quickEliminate ? pool.filter(p => !quickEliminatedSet.has(p)) : pool;
       const box = document.getElementById('quick-result-box');
 
       if (available.length === 0) {
-        box.textContent = 'Semua telah dipilih! Tekan RESET.';
+        box.textContent = 'All selected! Press RESET.';
         return;
       }
 
