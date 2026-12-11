@@ -1,92 +1,160 @@
-async function generateTopics(apiKey, theme = "food", existing = []) {
-  const prompts = {
-    podcast: `Generate 100 fresh, light podcast topics in English or casual Manglish for Malaysian young adults. Mix relatable Malaysian moments, education, economics/personal finance, adulting, students, study, lifestyle, pop culture, and culture. Keep each under 10 words.`,
-    food: `Generate 100 Malaysian food or viral makan ideas (mix of local staples, mamak, kedai tomyam, viral cafes, fast food, desserts, or funny ones like "Masak Sendiri" / "Diet Dulu"). Keep each short (1-4 words).`,
-    word: `Generate 100 relatable, everyday English single words that are interesting and versatile enough to be a theme for an essay, storytelling, or game (like "Movies", "Love", "Artist", "Experience", "Angry"). Mix common nouns, emotions, and life concepts. Avoid obscure, archaic, or overly academic words. Strictly 1 word per item.`
+export async function onRequestPost(context) {
+  const { request, env } = context;
+
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Content-Type": "application/json",
   };
 
-  const basePrompt = prompts[theme] || prompts.word;
-  const avoidList = existing.length ? ` Do NOT repeat these: ${existing.slice(0, 30).join(", ")}.` : "";
-  const fullPrompt = `${basePrompt}${avoidList} Return ONLY a JSON array of strings.`;
+  if (!env.GEMINI_API_KEY) {
+    return new Response(
+      JSON.stringify({ error: "Missing GEMINI_API_KEY" }),
+      { status: 500, headers: corsHeaders }
+    );
+  }
 
-  const payload = JSON.stringify({
-    contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      temperature: 1.25
+  try {
+    const body = await request.json();
+    const lang = body.lang === "bm" ? "Bahasa Melayu" : "English";
+    const category = body.category || "isu";
+    const domain = body.domain || body.subtopic || "umum";
+    const level = body.level || "kssm";
+    const exclude = Array.isArray(body.exclude || body.existing)
+      ? (body.exclude || body.existing).slice(-25)
+      : [];
+
+    const levelGuide = {
+      kssm: "Sekolah Menengah Malaysia (KSSM / SPM / CEFR B1-B2). Gunakan laras bahasa sesuai pelajar Tingkatan 4-5, contoh konteks sekolah/remaja Malaysia, dan struktur peperiksaan.",
+      muet: "Pra-Universiti / MUET (Band 4-5+) / Mahasiswa Universiti. Gunakan isu dasar awam, analisis kritikal, implikasi ekonomi/sosial, dan kosa kata akademik.",
+      santai: "Umum / General Audience / Podcast Santai. Gunakan topik kehidupan moden, adulting, dilema harian, dan gaya bahasa perbualan yang segar serta menarik.",
+    }[level] || "Sekolah Menengah Malaysia (KSSM / SPM).";
+
+    const categoryInstruction = (() => {
+      if (category === "peribahasa") {
+        return `Jana 10 peribahasa atau ungkapan menarik Bahasa Melayu yang tepat dengan aras ${levelGuide}
+        Setiap item mesti ada:
+        - "text": Peribahasa tersebut
+        - "hook": Maksud ringkas dan situasi penggunaan yang tepat
+        - "points": 3 cadangan idea bagaimana pelajar boleh masukkan peribahasa ini dalam perenggan pendahuluan atau isi karangan
+        - "vocab": 4 perkataan/frasa gramatis berkaitan`;
+      }
+      if (category === "word") {
+        return `Generate 10 everyday use, relatable, adjective and noun English words or phrases suited for ${levelGuide} for creative/narrative writing or impromptu speaking.
+        Each item must include:
+        - "text": The word or short phrase
+        - "hook": A compelling opening prompt or story angle
+        - "points": 3 quick plot/angle ideas
+        - "vocab": 4 vivid descriptive words related to the theme`;
+      }
+      if (category === "debate" || category === "debat") {
+        return `Generate 10 fresh, debatable motions in ${lang} strictly under the subtopic "${domain}" for ${levelGuide}
+        Each item must include:
+        - "text": The debate motion (clear, balanced, debatable statement)
+        - "hook": Context or why this motion matters right now
+        - "pro": 2 strong arguments for the Proposition (Pencadang/Pro)
+        - "contra": 2 strong arguments for the Opposition (Pembangkang/Contra)
+        - "vocab": 4 high-impact terms for debating this motion`;
+      }
+      return `Generate 10 fresh, thought-provoking real-life discussion/essay topics in ${lang} strictly within the subtopic "${domain}" for ${levelGuide}
+      Each item must include:
+      - "text": The topic title or question
+      - "hook": An engaging opening hook/question to spark immediate thinking
+      - "points": 3 concrete supporting points with Malaysian or real-world relevance
+      - "vocab": 4 useful high-scoring vocabulary terms or idioms`;
+    })();
+
+    const prompt = `
+You are an expert Malaysian curriculum designer and critical thinking coach.
+Language: ${lang}
+Subtopic Filter (STRICT — DO NOT deviate into other topics like food unless subtopic is food/harian): ${domain}
+Target Level: ${levelGuide}
+
+Task:
+${categoryInstruction}
+
+CRITICAL RULES:
+1. Every single topic MUST strictly match the subtopic "${domain}" and language "${lang}".
+2. Make every topic distinct, specific, and fresh.
+3. NEVER repeat or closely paraphrase any of these already-seen topics: ${exclude.length ? JSON.stringify(exclude) : "None"}.
+4. Return ONLY valid JSON matching this exact schema:
+{
+  "items": [
+    {
+      "text": "string",
+      "hook": "string",
+      "points": ["string", "string", "string"],
+      "pro": ["string", "string"],
+      "contra": ["string", "string"],
+      "vocab": ["string", "string", "string", "string"]
     }
+  ]
+}
+`;
+
+    const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+    let lastError = null;
+
+    for (const model of models) {
+      try {
+        const apiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              // Buka komen baris di bawah jika mahu Gemini tarik berita/isu semasa sebenar melalui Google Search:
+              // tools: [{ google_search: {} }],
+              generationConfig: {
+                temperature: 0.95,
+                responseMimeType: "application/json",
+              },
+            }),
+          }
+        );
+
+        if (!apiRes.ok) {
+          lastError = await apiRes.text();
+          continue;
+        }
+
+        const data = await apiRes.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) continue;
+
+        const parsed = JSON.parse(rawText);
+        if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+          return new Response(
+            JSON.stringify({ items: parsed.items, model }),
+            { status: 200, headers: corsHeaders }
+          );
+        }
+      } catch (err) {
+        lastError = err.message;
+      }
+    }
+
+    return new Response(
+      JSON.stringify({ error: "All models failed", detail: lastError }),
+      { status: 502, headers: corsHeaders }
+    );
+  } catch (err) {
+    return new Response(
+      JSON.stringify({ error: "Invalid request", detail: err.message }),
+      { status: 400, headers: corsHeaders }
+    );
+  }
+}
+
+export async function onRequestOptions() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    },
   });
-
-  // Cuba flash dulu (kualiti lagi padu), kalau limit/error terus fallback ke flash-lite
-  const models = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
-  let lastError = null;
-
-  for (const model of models) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: payload
-    });
-
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (res.ok && rawText) {
-      const cleanText = rawText.replace(/^```json\s*|\s*```$/g, "").trim();
-      return { items: JSON.parse(cleanText), model };
-    }
-
-    lastError = data?.error?.message || `HTTP ${res.status}`;
-  }
-
-  return { error: lastError || "AI gagal pulangkan jawapan." };
-}
-
-export async function onRequestPost(context) {
-  try {
-    const apiKey = context.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: "API key belum diset di Cloudflare." }), {
-        status: 500,
-        headers: { "Content-Type": "application/json" }
-      });
-    }
-
-    const { theme, existing = [] } = await context.request.json();
-    const result = await generateTopics(apiKey, theme, existing);
-
-    return new Response(JSON.stringify(result), {
-      status: result.error ? 502 : 200,
-      headers: { "Content-Type": "application/json" }
-    });
-  } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" }
-    });
-  }
-}
-
-export async function onRequestGet(context) {
-  try {
-    const apiKey = context.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: "API key belum diset di Cloudflare." }), {
-        status: 500,
-        headers: { "Content-Type": "application/json" }
-      });
-    }
-
-    const result = await generateTopics(apiKey, "food", []);
-    return new Response(JSON.stringify(result, null, 2), {
-      status: result.error ? 502 : 200,
-      headers: { "Content-Type": "application/json" }
-    });
-  } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" }
-    });
-  }
 }
