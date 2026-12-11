@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Roulette!</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Roulette!" />
+  <link rel="apple-touch-icon" href="/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -13,14 +19,17 @@
        DESIGN TOKENS & BASE RESET
        ========================================================================== */
     :root {
-      --bg: #050507;
+      --bg: #0a0a0b;
       --surface: rgba(255, 255, 255, 0.035);
       --surface-hover: rgba(255, 255, 255, 0.08);
       --border: rgba(255, 255, 255, 0.12);
-      --border-bright: rgba(255, 255, 255, 0.32);
-      --text: #f8f8fa;
-      --text-dim: rgba(255, 255, 255, 0.56);
-      --text-muted: rgba(255, 255, 255, 0.32);
+      --border-bright: rgba(255, 255, 255, 0.30);
+      --accent: #eceae2;
+      --accent-text: #0a0a0b;
+      --text: #f4f3ee;
+      --text-dim: rgba(244, 243, 238, 0.56);
+      --text-muted: rgba(244, 243, 238, 0.34);
+      --error: #f87171;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -52,13 +61,13 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 52%),
-        radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.03) 0%, transparent 48%);
+        radial-gradient(circle at 50% 0%, rgba(236, 234, 226, 0.045) 0%, transparent 52%),
+        radial-gradient(circle at 50% 100%, rgba(236, 234, 226, 0.025) 0%, transparent 48%);
       pointer-events: none;
       z-index: 0;
     }
 
-    button, textarea {
+    button, textarea, input {
       font-family: inherit;
       color: var(--text);
       background: none;
@@ -71,7 +80,7 @@
     }
 
     /* ==========================================================================
-       SCREEN TRANSITIONS (FADE + SUBTLE SCALE)
+       SCREEN TRANSITIONS
        ========================================================================== */
     .screen {
       position: fixed;
@@ -84,7 +93,7 @@
       opacity: 0;
       pointer-events: none;
       transform: scale(0.985);
-      transition: opacity 0.34s var(--ease), transform 0.34s var(--ease);
+      transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
     }
 
     .screen.active {
@@ -123,15 +132,15 @@
     }
 
     .glass-btn.primary {
-      background: #ffffff;
-      color: #050507;
-      border-color: #ffffff;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
       font-weight: 700;
-      box-shadow: 0 0 28px rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 28px rgba(236, 234, 226, 0.14);
     }
 
     .glass-btn.primary:hover {
-      box-shadow: 0 0 36px rgba(255, 255, 255, 0.26);
+      box-shadow: 0 0 36px rgba(236, 234, 226, 0.24);
     }
 
     .glass-btn:disabled {
@@ -145,7 +154,8 @@
     #screen-start {
       align-items: center;
       justify-content: center;
-      padding: 28px 20px;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      overflow-y: auto;
     }
 
     .landing-wrap {
@@ -153,7 +163,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 36px;
+      gap: 32px;
+      margin: auto 0;
     }
 
     .landing-header {
@@ -166,11 +177,11 @@
 
     .landing-title {
       font-family: var(--font-sans);
-      font-size: clamp(44px, 12vw, 60px);
+      font-size: clamp(42px, 11vw, 58px);
       font-weight: 700;
       letter-spacing: -0.045em;
       line-height: 1;
-      color: #ffffff;
+      color: var(--accent);
     }
 
     .landing-sub {
@@ -185,7 +196,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .category-btn {
@@ -193,11 +204,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 20px 22px;
-      border-radius: 18px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.015) 100%);
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
       border: 1px solid var(--border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
       text-align: left;
       transition: transform 0.2s var(--ease), border-color 0.2s ease, background 0.2s ease;
     }
@@ -227,11 +238,11 @@
 
     .category-name {
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #ffffff;
+      color: var(--text);
     }
 
     .category-arrow {
@@ -243,7 +254,7 @@
 
     .category-btn:hover .category-arrow {
       transform: translateX(3px);
-      color: #ffffff;
+      color: var(--accent);
     }
 
     /* ==========================================================================
@@ -257,7 +268,7 @@
       gap: 8px;
       padding: max(12px, env(safe-area-inset-top)) 14px 12px;
       border-bottom: 1px solid var(--border);
-      background: rgba(5, 5, 7, 0.92);
+      background: rgba(10, 10, 11, 0.94);
       z-index: 20;
     }
 
@@ -283,6 +294,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       white-space: nowrap;
+      color: var(--accent);
     }
 
     .idx-counter {
@@ -322,11 +334,11 @@
 
     .icon-btn:hover {
       border-color: var(--border-bright);
-      color: #ffffff;
+      color: var(--accent);
     }
 
     .icon-btn.muted {
-      opacity: 0.4;
+      opacity: 0.38;
     }
 
     .top-btn {
@@ -367,12 +379,12 @@
 
     .wheel-stage::before {
       top: 0;
-      background: linear-gradient(to bottom, #050507 0%, rgba(5, 5, 7, 0) 100%);
+      background: linear-gradient(to bottom, #0a0a0b 0%, rgba(10, 10, 11, 0) 100%);
     }
 
     .wheel-stage::after {
       bottom: 0;
-      background: linear-gradient(to top, #050507 0%, rgba(5, 5, 7, 0) 100%);
+      background: linear-gradient(to top, #0a0a0b 0%, rgba(10, 10, 11, 0) 100%);
     }
 
     /* ==========================================================================
@@ -390,14 +402,14 @@
       border-radius: 999px;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.075) 0%,
+        rgba(236, 234, 226, 0.075) 0%,
         rgba(255, 255, 255, 0.01) 50%,
-        rgba(255, 255, 255, 0.045) 100%
+        rgba(236, 234, 226, 0.045) 100%
       );
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(236, 234, 226, 0.34);
       box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.45),
-        inset 0 -1px 2px rgba(255, 255, 255, 0.16),
+        inset 0 1px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.14),
         0 16px 48px rgba(0, 0, 0, 0.85);
       pointer-events: none;
       z-index: 15;
@@ -406,7 +418,7 @@
       justify-content: center;
     }
 
-    /* Subtle Static Specular Rim Curves */
+    /* Static Specular Rim Curves */
     .glass-lens::before,
     .glass-lens::after {
       content: '';
@@ -419,16 +431,16 @@
 
     .glass-lens::before {
       left: 10px;
-      border-left: 2px solid rgba(255, 255, 255, 0.42);
+      border-left: 2px solid rgba(236, 234, 226, 0.42);
       border-radius: 999px 0 0 999px;
-      box-shadow: inset 3px 0 6px -2px rgba(255, 255, 255, 0.2);
+      box-shadow: inset 3px 0 6px -2px rgba(255, 255, 255, 0.18);
     }
 
     .glass-lens::after {
       right: 10px;
-      border-right: 2px solid rgba(255, 255, 255, 0.42);
+      border-right: 2px solid rgba(236, 234, 226, 0.42);
       border-radius: 0 999px 999px 0;
-      box-shadow: inset -3px 0 6px -2px rgba(255, 255, 255, 0.2);
+      box-shadow: inset -3px 0 6px -2px rgba(255, 255, 255, 0.18);
     }
 
     /* Lens Overlay Text (Loading / Error) */
@@ -438,7 +450,7 @@
       font-weight: 700;
       letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #ffffff;
+      color: var(--accent);
       opacity: 0;
       transition: opacity 0.2s ease;
     }
@@ -470,7 +482,7 @@
       display: block;
     }
 
-    /* 3D Wheel Track & Items */
+    /* 3D Wheel Track & Virtualized Items */
     .wheel-track {
       position: relative;
       width: 100%;
@@ -487,11 +499,11 @@
       text-align: center;
       padding: 0 16px;
       font-family: var(--font-sans);
-      font-size: clamp(16px, 4.2vw, 22px);
+      font-size: clamp(17px, 4.2vw, 23px);
       font-weight: 600;
       line-height: 1.25;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: var(--text);
       will-change: transform, opacity, filter;
       transform-origin: center center;
       display: -webkit-box;
@@ -509,7 +521,7 @@
       gap: 10px;
       padding: 14px 16px max(18px, env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
-      background: rgba(5, 5, 7, 0.92);
+      background: rgba(10, 10, 11, 0.94);
       z-index: 20;
     }
 
@@ -531,13 +543,13 @@
     }
 
     /* ==========================================================================
-       3. CUSTOMIZE MODAL (DARK GLASS DRAWER)
+       3. MODALS (CUSTOMIZE LIST & NUMBER RANGE)
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -559,12 +571,12 @@
     }
 
     .modal-sheet {
-      width: min(100%, 480px);
-      max-height: 84dvh;
+      width: min(100%, 460px);
+      max-height: 86dvh;
       display: flex;
       flex-direction: column;
       border-radius: 24px 24px 0 0;
-      background: #0b0b0f;
+      background: #111113;
       border: 1px solid var(--border-bright);
       box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.9);
       transform: translateY(20px);
@@ -596,13 +608,14 @@
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
+      color: var(--accent);
     }
 
     .modal-body {
-      padding: 16px 20px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
 
     .modal-hint {
@@ -624,7 +637,7 @@
       font-family: var(--font-sans);
       font-size: 14px;
       line-height: 1.65;
-      color: #ffffff;
+      color: var(--text);
       resize: vertical;
       user-select: text;
       -webkit-user-select: text;
@@ -634,6 +647,90 @@
       border-color: var(--border-bright);
     }
 
+    /* Range Modal Specifics */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 420px) {
+      .preset-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .preset-btn {
+      padding: 11px 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-bright);
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .range-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .range-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.2s ease;
+    }
+
+    .range-input:focus {
+      border-color: var(--border-bright);
+    }
+
+    .range-error {
+      min-height: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--error);
+    }
+
     .modal-footer {
       display: flex;
       align-items: center;
@@ -641,6 +738,10 @@
       gap: 10px;
       padding: 14px 20px max(18px, env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
+    }
+
+    .modal-footer.end {
+      justify-content: flex-end;
     }
   </style>
 </head>
@@ -681,9 +782,17 @@
           <span class="category-arrow">→</span>
         </button>
 
-        <button class="category-btn" data-theme="custom">
+        <button class="category-btn" data-theme="number">
           <span class="category-left">
             <span class="category-num">04</span>
+            <span class="category-name">NUMBER</span>
+          </span>
+          <span class="category-arrow">→</span>
+        </button>
+
+        <button class="category-btn" data-theme="custom">
+          <span class="category-left">
+            <span class="category-num">05</span>
             <span class="category-name">CUSTOM</span>
           </span>
           <span class="category-arrow">→</span>
@@ -708,7 +817,7 @@
 
       <div class="top-right">
         <button id="btn-sound" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">♪</button>
-        <button id="btn-customize" class="glass-btn top-btn">[ + CUSTOMIZE ]</button>
+        <button id="btn-action" class="glass-btn top-btn">[ + CUSTOMIZE ]</button>
       </div>
     </header>
 
@@ -733,39 +842,78 @@
   </section>
 
   <!-- ========================================================================
-       3. CUSTOMIZE MODAL OVERLAY
+       3. CUSTOMIZE LIST MODAL
        ======================================================================== -->
-  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="modal-customize" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-customize-title">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div id="modal-title" class="modal-title">CUSTOMIZE LIST</div>
-        <button id="btn-modal-close" class="glass-btn top-btn">× CLOSE</button>
+        <div id="modal-customize-title" class="modal-title">CUSTOMIZE LIST</div>
+        <button id="btn-customize-close" class="glass-btn top-btn">× CLOSE</button>
       </div>
       <div class="modal-body">
         <div class="modal-hint">ENTER ONE ITEM PER LINE</div>
         <textarea id="modal-textarea" class="modal-textarea" placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
       </div>
       <div class="modal-footer">
-        <button id="btn-modal-clear" class="glass-btn top-btn">CLEAR</button>
-        <button id="btn-modal-save" class="glass-btn primary" style="padding:10px 24px;">SAVE LIST</button>
+        <button id="btn-customize-clear" class="glass-btn top-btn">CLEAR</button>
+        <button id="btn-customize-save" class="glass-btn primary" style="padding:10px 24px;">SAVE LIST</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. NUMBER RANGE MODAL
+       ======================================================================== -->
+  <div id="modal-range" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-range-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="modal-range-title" class="modal-title">NUMBER RANGE</div>
+        <button id="btn-range-close" class="glass-btn top-btn">× CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-hint">QUICK PRESETS</div>
+        <div class="preset-grid">
+          <button class="preset-btn" data-min="1" data-max="10">1–10</button>
+          <button class="preset-btn" data-min="1" data-max="20">1–20</button>
+          <button class="preset-btn" data-min="1" data-max="50">1–50</button>
+          <button class="preset-btn" data-min="1" data-max="100">1–100</button>
+        </div>
+
+        <div class="modal-hint" style="margin-top: 4px;">CUSTOM RANGE (MAX 1,000 ITEMS)</div>
+        <div class="range-inputs">
+          <div class="field-group">
+            <label for="input-range-min" class="field-label">FROM</label>
+            <input id="input-range-min" class="range-input" type="number" inputmode="numeric" value="1" />
+          </div>
+          <div class="field-group">
+            <label for="input-range-max" class="field-label">TO</label>
+            <input id="input-range-max" class="range-input" type="number" inputmode="numeric" value="10" />
+          </div>
+        </div>
+        <div id="range-error" class="range-error" aria-live="polite"></div>
+      </div>
+      <div class="modal-footer end">
+        <button id="btn-range-apply" class="glass-btn primary" style="padding:10px 26px;">[ APPLY ]</button>
       </div>
     </div>
   </div>
 
   <script>
     /* ========================================================================
-       CONFIG & STATE (100% DYNAMIC — NO HARDCODED LISTS)
+       CONFIG & STATE
        ======================================================================== */
     const CUSTOM_STORAGE_KEY = 'roulette_custom_items_v1';
+    const MAX_NUMBER_ITEMS = 1000;
 
     const THEMES = {
-      podcast: { label: 'PODCAST',     dynamic: true  },
-      food:    { label: 'FOOD',        dynamic: true  },
-      word:    { label: 'RANDOM WORD', dynamic: true  },
-      custom:  { label: 'CUSTOM',      dynamic: false }
+      podcast: { label: 'PODCAST',     mode: 'dynamic' },
+      food:    { label: 'FOOD',        mode: 'dynamic' },
+      word:    { label: 'RANDOM WORD', mode: 'dynamic' },
+      number:  { label: 'NUMBER',      mode: 'number'  },
+      custom:  { label: 'CUSTOM',      mode: 'custom'  }
     };
 
-    // Tracks previously seen items per theme in this session to avoid repeats
+    // Tracks previously seen items per dynamic theme in this session to avoid duplicates
     const sessionHistory = {
       podcast: [],
       food: [],
@@ -774,7 +922,8 @@
 
     let currentTheme = 'podcast';
     let activeItems = [];
-    let fetchToken = 0; // Cancels stale async fetches on theme switch
+    let numberRange = { min: 1, max: 10 };
+    let fetchToken = 0;
     let isLoading = false;
     let soundEnabled = true;
 
@@ -787,22 +936,32 @@
     let lastTickIndex = 0;
 
     // DOM References
-    const screenStart   = document.getElementById('screen-start');
-    const screenWheel   = document.getElementById('screen-wheel');
-    const wheelTitle    = document.getElementById('wheel-title');
-    const idxCounter    = document.getElementById('idx-counter');
-    const wheelStage    = document.getElementById('wheel-stage');
-    const wheelTrack    = document.getElementById('wheel-track');
-    const lensMessage   = document.getElementById('lens-message');
-    const retryWrap     = document.getElementById('retry-wrap');
-    const btnSpin       = document.getElementById('btn-spin');
-    const btnSound      = document.getElementById('btn-sound');
-    const modalBackdrop = document.getElementById('modal-backdrop');
-    const modalTitle    = document.getElementById('modal-title');
-    const modalTextarea = document.getElementById('modal-textarea');
+    const screenStart    = document.getElementById('screen-start');
+    const screenWheel    = document.getElementById('screen-wheel');
+    const wheelTitle     = document.getElementById('wheel-title');
+    const idxCounter     = document.getElementById('idx-counter');
+    const wheelStage     = document.getElementById('wheel-stage');
+    const wheelTrack     = document.getElementById('wheel-track');
+    const lensMessage    = document.getElementById('lens-message');
+    const retryWrap      = document.getElementById('retry-wrap');
+    const btnSpin        = document.getElementById('btn-spin');
+    const btnSound       = document.getElementById('btn-sound');
+    const btnAction      = document.getElementById('btn-action');
+
+    // Customize Modal DOM
+    const modalCustomize      = document.getElementById('modal-customize');
+    const modalCustomizeTitle = document.getElementById('modal-customize-title');
+    const modalTextarea       = document.getElementById('modal-textarea');
+
+    // Range Modal DOM
+    const modalRange    = document.getElementById('modal-range');
+    const inputRangeMin = document.getElementById('input-range-min');
+    const inputRangeMax = document.getElementById('input-range-max');
+    const rangeError    = document.getElementById('range-error');
+    const presetBtns    = document.querySelectorAll('.preset-btn');
 
     /* ========================================================================
-       CUSTOM LIST PERSISTENCE (localStorage)
+       LOCAL STORAGE & NUMBER RANGE GENERATOR
        ======================================================================== */
     function loadCustomList() {
       try {
@@ -820,6 +979,14 @@
       } catch (err) {
         console.warn('Unable to save custom list:', err);
       }
+    }
+
+    function buildNumberRange(min, max) {
+      const arr = [];
+      for (let i = min; i <= max; i++) {
+        arr.push(String(i));
+      }
+      return arr;
     }
 
     /* ========================================================================
@@ -869,6 +1036,14 @@
       btnSpin.disabled = activeItems.length < 2 || mode === 'loading';
     }
 
+    function updateActionButton() {
+      if (currentTheme === 'number') {
+        btnAction.textContent = `[ ${numberRange.min}–${numberRange.max} ✎ ]`;
+      } else {
+        btnAction.textContent = '[ + CUSTOMIZE ]';
+      }
+    }
+
     /* ========================================================================
        DYNAMIC FETCH (/api/generate)
        ======================================================================== */
@@ -903,7 +1078,6 @@
         if (myToken !== fetchToken) return;
         if (incoming.length === 0) throw new Error('Empty items returned');
 
-        // Store in session history to avoid repeats
         const hist = sessionHistory[themeKey] || [];
         for (const item of incoming) {
           if (!hist.includes(item)) hist.push(item);
@@ -942,12 +1116,22 @@
       currentTheme = themeKey;
       const meta = THEMES[themeKey];
       wheelTitle.textContent = meta.label;
+      updateActionButton();
 
       screenStart.classList.remove('active');
       screenWheel.classList.add('active');
 
-      if (meta.dynamic) {
+      if (meta.mode === 'dynamic') {
         fetchThemeItems(themeKey);
+      } else if (meta.mode === 'number') {
+        fetchToken++;
+        isLoading = false;
+        activeItems = buildNumberRange(numberRange.min, numberRange.max);
+        pos = 0;
+        vel = 0;
+        lastTickIndex = 0;
+        setLensState('ready');
+        renderWheel();
       } else {
         fetchToken++;
         isLoading = false;
@@ -965,9 +1149,9 @@
     }
 
     /* ========================================================================
-       3D DEPTH-OF-FIELD WHEEL RENDERER
+       VIRTUALIZED 3D DEPTH-OF-FIELD WHEEL RENDERER (+/- 7 SLOTS)
        ======================================================================== */
-    const VISIBLE_SLOTS = 5;
+    const VISIBLE_SLOTS = 7;
     const slotPool = [];
 
     function initSlotPool() {
@@ -999,11 +1183,12 @@
       const frac = pos - baseIndex;
       const activeIdx = mod(baseIndex, count);
 
-      const idxStr = String(activeIdx + 1).padStart(2, '0');
-      const totalStr = String(count).padStart(2, '0');
+      const padLen = Math.max(2, String(count).length);
+      const idxStr = String(activeIdx + 1).padStart(padLen, '0');
+      const totalStr = String(count).padStart(padLen, '0');
       idxCounter.textContent = `IDX ${idxStr}/${totalStr}`;
 
-      const spacing = Math.min(78, Math.max(60, wheelStage.clientHeight * 0.14));
+      const spacing = Math.min(76, Math.max(58, wheelStage.clientHeight * 0.135));
 
       for (const slot of slotPool) {
         const d = slot.offset - frac;
@@ -1012,28 +1197,28 @@
 
         slot.el.textContent = activeItems[itemIdx];
 
-        // 3D cylindrical arc
+        // Cylindrical vertical arc
         const y = d * spacing;
-        const rotX = -d * 18;
+        const rotX = -d * 16;
 
-        // Convex magnification: 1.15x at center, scaling down smoothly away from lens
+        // Convex magnification: 1.16x at center, scaling down smoothly away from lens
         let scale;
         if (absD < 0.7) {
-          scale = 1.15 - (absD / 0.7) * 0.17;
+          scale = 1.16 - (absD / 0.7) * 0.18;
         } else {
-          scale = Math.max(0.66, 0.98 - (absD - 0.7) * 0.09);
+          scale = Math.max(0.65, 0.98 - (absD - 0.7) * 0.08);
         }
 
-        // Optical depth-of-field blur: 0px inside center lens, progressively blurring outside
+        // Depth-of-field liquid glass blur: 0px inside center lens, up to 6px outside
         let blur = 0;
         if (absD > 0.25) {
-          blur = Math.min(9.5, Math.pow(absD - 0.25, 1.32) * 2.25);
+          blur = Math.min(6.0, 0.8 + Math.pow(absD - 0.25, 1.2) * 1.45);
         }
 
         // Crisp 1.0 opacity at center, fading smoothly toward edges
         const opacity = absD < 0.25
           ? 1
-          : Math.max(0, 1 - Math.pow((absD - 0.15) / 4.0, 1.25));
+          : Math.max(0, 1 - Math.pow((absD - 0.15) / 4.8, 1.2));
 
         slot.el.style.transform = `translate(-50%, -50%) translate3d(0, ${y.toFixed(1)}px, 0) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         slot.el.style.opacity = opacity.toFixed(3);
@@ -1075,14 +1260,20 @@
     function triggerSpin() {
       if (activeItems.length < 2 || isLoading) return;
       ensureAudio();
-      vel = 1.6 + Math.random() * 1.45;
+      // Scale spin velocity slightly for larger lists so landing feels genuinely random
+      const boost = Math.min(1.8, Math.log10(Math.max(10, activeItems.length)) * 0.65);
+      vel = (1.55 + Math.random() * 1.45) * boost;
     }
 
     /* ========================================================================
        POINTER, TOUCH, WHEEL & KEYBOARD INTERACTIONS
        ======================================================================== */
+    function isAnyModalOpen() {
+      return modalCustomize.classList.contains('open') || modalRange.classList.contains('open');
+    }
+
     function onPointerDown(clientY) {
-      if (activeItems.length === 0) return;
+      if (activeItems.length === 0 || isAnyModalOpen()) return;
       ensureAudio();
       isDragging = true;
       vel = 0;
@@ -1105,7 +1296,7 @@
     function onPointerUp() {
       if (!isDragging) return;
       isDragging = false;
-      vel = Math.max(-3.2, Math.min(3.2, vel));
+      vel = Math.max(-3.6, Math.min(3.6, vel));
     }
 
     wheelStage.addEventListener('touchstart', (e) => {
@@ -1127,16 +1318,15 @@
     window.addEventListener('mouseup', onPointerUp);
 
     wheelStage.addEventListener('wheel', (e) => {
-      if (activeItems.length === 0) return;
+      if (activeItems.length === 0 || isAnyModalOpen()) return;
       e.preventDefault();
       ensureAudio();
       vel += Math.sign(e.deltaY) * 0.18;
-      vel = Math.max(-2.5, Math.min(2.5, vel));
+      vel = Math.max(-2.8, Math.min(2.8, vel));
     }, { passive: false });
 
     window.addEventListener('keydown', (e) => {
-      if (!screenWheel.classList.contains('active')) return;
-      if (modalBackdrop.classList.contains('open')) return;
+      if (!screenWheel.classList.contains('active') || isAnyModalOpen()) return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -1151,28 +1341,27 @@
     });
 
     /* ========================================================================
-       CUSTOMIZE MODAL
+       CUSTOMIZE LIST MODAL
        ======================================================================== */
     function openCustomizeModal() {
-      modalTitle.textContent = `CUSTOMIZE · ${THEMES[currentTheme].label}`;
+      modalCustomizeTitle.textContent = `CUSTOMIZE · ${THEMES[currentTheme].label}`;
       modalTextarea.value = activeItems.join('\n');
-      modalBackdrop.classList.add('open');
+      modalCustomize.classList.add('open');
       setTimeout(() => modalTextarea.focus(), 120);
     }
 
     function closeCustomizeModal() {
-      modalBackdrop.classList.remove('open');
+      modalCustomize.classList.remove('open');
     }
 
-    document.getElementById('btn-customize').addEventListener('click', openCustomizeModal);
-    document.getElementById('btn-modal-close').addEventListener('click', closeCustomizeModal);
+    document.getElementById('btn-customize-close').addEventListener('click', closeCustomizeModal);
 
-    document.getElementById('btn-modal-clear').addEventListener('click', () => {
+    document.getElementById('btn-customize-clear').addEventListener('click', () => {
       modalTextarea.value = '';
       modalTextarea.focus();
     });
 
-    document.getElementById('btn-modal-save').addEventListener('click', () => {
+    document.getElementById('btn-customize-save').addEventListener('click', () => {
       const parsed = modalTextarea.value
         .split('\n')
         .map(line => line.trim())
@@ -1192,8 +1381,90 @@
       closeCustomizeModal();
     });
 
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) closeCustomizeModal();
+    modalCustomize.addEventListener('click', (e) => {
+      if (e.target === modalCustomize) closeCustomizeModal();
+    });
+
+    /* ========================================================================
+       NUMBER RANGE MODAL
+       ======================================================================== */
+    function syncPresetHighlight() {
+      const minVal = parseInt(inputRangeMin.value, 10);
+      const maxVal = parseInt(inputRangeMax.value, 10);
+      presetBtns.forEach(btn => {
+        const pMin = parseInt(btn.dataset.min, 10);
+        const pMax = parseInt(btn.dataset.max, 10);
+        btn.classList.toggle('active', minVal === pMin && maxVal === pMax);
+      });
+    }
+
+    function openRangeModal() {
+      inputRangeMin.value = numberRange.min;
+      inputRangeMax.value = numberRange.max;
+      rangeError.textContent = '';
+      syncPresetHighlight();
+      modalRange.classList.add('open');
+    }
+
+    function closeRangeModal() {
+      modalRange.classList.remove('open');
+    }
+
+    function applyNumberRange() {
+      const minVal = parseInt(inputRangeMin.value, 10);
+      const maxVal = parseInt(inputRangeMax.value, 10);
+
+      if (Number.isNaN(minVal) || Number.isNaN(maxVal)) {
+        rangeError.textContent = 'PLEASE ENTER VALID WHOLE NUMBERS.';
+        return;
+      }
+
+      if (minVal >= maxVal) {
+        rangeError.textContent = '"FROM" MUST BE SMALLER THAN "TO".';
+        return;
+      }
+
+      const total = maxVal - minVal + 1;
+      if (total > MAX_NUMBER_ITEMS) {
+        rangeError.textContent = `MAX ${MAX_NUMBER_ITEMS} NUMBERS ALLOWED (CURRENT: ${total}).`;
+        return;
+      }
+
+      numberRange = { min: minVal, max: maxVal };
+      activeItems = buildNumberRange(minVal, maxVal);
+      pos = 0;
+      vel = 0;
+      lastTickIndex = 0;
+      updateActionButton();
+      setLensState('ready');
+      renderWheel();
+      closeRangeModal();
+    }
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        inputRangeMin.value = btn.dataset.min;
+        inputRangeMax.value = btn.dataset.max;
+        rangeError.textContent = '';
+        syncPresetHighlight();
+      });
+    });
+
+    inputRangeMin.addEventListener('input', () => {
+      rangeError.textContent = '';
+      syncPresetHighlight();
+    });
+
+    inputRangeMax.addEventListener('input', () => {
+      rangeError.textContent = '';
+      syncPresetHighlight();
+    });
+
+    document.getElementById('btn-range-close').addEventListener('click', closeRangeModal);
+    document.getElementById('btn-range-apply').addEventListener('click', applyNumberRange);
+
+    modalRange.addEventListener('click', (e) => {
+      if (e.target === modalRange) closeRangeModal();
     });
 
     /* ========================================================================
@@ -1204,6 +1475,14 @@
         ensureAudio();
         openCategory(btn.dataset.theme);
       });
+    });
+
+    btnAction.addEventListener('click', () => {
+      if (currentTheme === 'number') {
+        openRangeModal();
+      } else {
+        openCustomizeModal();
+      }
     });
 
     document.getElementById('btn-back').addEventListener('click', openStartPage);
@@ -1222,6 +1501,10 @@
       initSlotPool();
       physicsLoop();
     };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
   </script>
 </body>
 </html>
