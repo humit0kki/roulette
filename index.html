@@ -261,30 +261,41 @@
        2. ROULETTE WHEEL SCREEN
        ========================================================================== */
     .top-bar {
+      position: relative;
+      z-index: 50;
       flex-shrink: 0;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      padding: max(12px, env(safe-area-inset-top)) 14px 12px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(10, 10, 11, 0.94);
-      z-index: 20;
-    }
-
-    .top-left {
-      justify-self: start;
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      width: 100%;
+      box-sizing: border-box;
+      padding: calc(env(safe-area-inset-top, 12px) + 14px) clamp(14px, 4vw, 28px) 12px;
+      border-bottom: 1px solid var(--border);
+      background: #0d0d0d;
+    }
+
+    .top-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      color: rgba(236, 234, 228, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
     }
 
     .top-center {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 2px;
       text-align: center;
+      padding: 0 8px;
     }
 
     .top-title {
@@ -294,7 +305,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       white-space: nowrap;
-      color: var(--accent);
+      color: #eceae4;
     }
 
     .idx-counter {
@@ -311,45 +322,10 @@
       pointer-events: none;
     }
 
-    .top-right {
-      justify-self: end;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--text-dim);
-      transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--border-bright);
-      color: var(--accent);
-    }
-
-    .icon-btn.muted {
-      opacity: 0.38;
-    }
-
-    .top-btn {
-      padding: 7px 11px;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-    }
-
     /* 3D Wheel Stage */
     .wheel-stage {
       position: relative;
+      z-index: 1;
       flex: 1;
       width: 100%;
       overflow: hidden;
@@ -365,26 +341,26 @@
       cursor: grabbing;
     }
 
-    /* Top & Bottom Obsidian Vignette */
+    /* Top & Bottom Obsidian Vignette (Confined to Drum Stage Only) */
     .wheel-stage::before,
     .wheel-stage::after {
       content: '';
       position: absolute;
       left: 0;
       right: 0;
-      height: 28%;
+      height: 18%;
       pointer-events: none;
-      z-index: 12;
+      z-index: 10;
     }
 
     .wheel-stage::before {
       top: 0;
-      background: linear-gradient(to bottom, #0a0a0b 0%, rgba(10, 10, 11, 0) 100%);
+      background: linear-gradient(to bottom, #0d0d0d 0%, rgba(13, 13, 13, 0) 100%);
     }
 
     .wheel-stage::after {
       bottom: 0;
-      background: linear-gradient(to top, #0a0a0b 0%, rgba(10, 10, 11, 0) 100%);
+      background: linear-gradient(to top, #0d0d0d 0%, rgba(13, 13, 13, 0) 100%);
     }
 
     /* ==========================================================================
@@ -514,15 +490,16 @@
 
     /* Bottom HUD */
     .bottom-bar {
+      position: relative;
+      z-index: 50;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+      padding: 14px 16px calc(env(safe-area-inset-bottom, 16px) + 20px);
       border-top: 1px solid var(--border);
-      background: rgba(10, 10, 11, 0.94);
-      z-index: 20;
+      background: #0d0d0d;
     }
 
     .spin-btn {
@@ -806,19 +783,14 @@
        ======================================================================== -->
   <section id="screen-wheel" class="screen">
     <header class="top-bar">
-      <div class="top-left">
-        <button id="btn-back" class="glass-btn top-btn">[ ← BACK ]</button>
-      </div>
+      <button id="btn-back" class="glass-btn top-btn">[ ← BACK ]</button>
 
       <div class="top-center">
         <div id="wheel-title" class="top-title">PODCAST</div>
         <div id="idx-counter" class="idx-counter hidden">IDX 01/12</div>
       </div>
 
-      <div class="top-right">
-        <button id="btn-sound" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">♪</button>
-        <button id="btn-action" class="glass-btn top-btn">[ + CUSTOMIZE ]</button>
-      </div>
+      <button id="btn-action" class="glass-btn top-btn">[ + CUSTOMIZE ]</button>
     </header>
 
     <div id="wheel-stage" class="wheel-stage">
@@ -925,6 +897,7 @@
     let numberRange = { min: 1, max: 10 };
     let fetchToken = 0;
     let isLoading = false;
+    let isPrefetching = false;
     let soundEnabled = true;
 
     // 3D Wheel Physics State
@@ -945,7 +918,6 @@
     const lensMessage    = document.getElementById('lens-message');
     const retryWrap      = document.getElementById('retry-wrap');
     const btnSpin        = document.getElementById('btn-spin');
-    const btnSound       = document.getElementById('btn-sound');
     const btnAction      = document.getElementById('btn-action');
 
     // Customize Modal DOM
@@ -1101,6 +1073,53 @@
       }
     }
 
+    async function prefetchMoreItems() {
+      const meta = THEMES[currentTheme];
+      if (!meta || meta.mode !== 'dynamic' || isLoading || isPrefetching) return;
+
+      const themeKey = currentTheme;
+      const myToken = fetchToken;
+      isPrefetching = true;
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            theme: themeKey,
+            existing: sessionHistory[themeKey] || []
+          })
+        });
+
+        if (!res.ok) return;
+        const data = await res.json();
+        const incoming = Array.isArray(data.items)
+          ? data.items.map(s => String(s).trim()).filter(Boolean)
+          : [];
+
+        if (myToken !== fetchToken || incoming.length === 0) return;
+
+        const hist = sessionHistory[themeKey] || [];
+        const uniqueNew = [];
+        for (const item of incoming) {
+          if (!hist.includes(item)) {
+            hist.push(item);
+            uniqueNew.push(item);
+          }
+        }
+        sessionHistory[themeKey] = hist.slice(-60);
+
+        if (uniqueNew.length > 0 && currentTheme === themeKey) {
+          activeItems = activeItems.concat(uniqueNew);
+          renderWheel();
+        }
+      } catch (_) {
+        // Silent background prefetch failure
+      } finally {
+        isPrefetching = false;
+      }
+    }
+
     /* ========================================================================
        NAVIGATION
        ======================================================================== */
@@ -1182,6 +1201,11 @@
       const baseIndex = Math.round(pos);
       const frac = pos - baseIndex;
       const activeIdx = mod(baseIndex, count);
+
+      // Prefetch more dynamic items quietly when approaching the end of the current batch
+      if (THEMES[currentTheme]?.mode === 'dynamic' && count - activeIdx <= 3) {
+        prefetchMoreItems();
+      }
 
       const padLen = Math.max(2, String(count).length);
       const idxStr = String(activeIdx + 1).padStart(padLen, '0');
@@ -1488,12 +1512,6 @@
     document.getElementById('btn-back').addEventListener('click', openStartPage);
     document.getElementById('btn-spin').addEventListener('click', triggerSpin);
     document.getElementById('btn-retry').addEventListener('click', () => fetchThemeItems(currentTheme));
-
-    btnSound.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      btnSound.classList.toggle('muted', !soundEnabled);
-      if (soundEnabled) playClick(1);
-    });
 
     window.addEventListener('resize', renderWheel);
 
