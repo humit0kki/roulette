@@ -141,17 +141,6 @@
       pointer-events: none;
     }
 
-    @keyframes aiPulse {
-      0%, 100% { border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
-      50% { border-color: rgba(255, 255, 255, 0.65); box-shadow: 0 0 18px rgba(255, 255, 255, 0.22); }
-    }
-
-    .glass-btn.syncing {
-      animation: aiPulse 1.2s infinite ease-in-out;
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
     /* ==========================================================================
        1. START SCREEN
        ========================================================================== */
@@ -929,7 +918,6 @@
 
       <div class="hud-controls">
         <button id="btn-open-customize" class="glass-btn">[ + CUSTOMIZE ]</button>
-        <button id="btn-ai-refresh" class="glass-btn">[ ✦ AI REFRESH ]</button>
       </div>
 
       <button id="btn-spin" class="glass-btn primary spin-btn">SPIN</button>
@@ -1066,8 +1054,8 @@
     const wheelThemeLabel = document.getElementById('wheel-theme-label');
     const wheelTelemetry = document.getElementById('wheel-telemetry');
     const wheelStatus = document.getElementById('wheel-status');
-    const btnAiRefresh = document.getElementById('btn-ai-refresh');
     const btnAudio = document.getElementById('btn-audio');
+    let statusResetTimer = null;
 
     /* ========================================================================
        LOCAL STORAGE HELPERS
@@ -1186,7 +1174,6 @@
       currentTheme = themeKey;
       const meta = THEME_META[themeKey];
       wheelThemeLabel.textContent = meta.code;
-      btnAiRefresh.style.display = meta.aiEnabled ? 'inline-flex' : 'none';
 
       pos = 0;
       vel = 0;
@@ -1197,32 +1184,30 @@
       showScreen('wheel');
       renderWheelSlots();
 
-      // AUTO MODE: Silently fetch fresh AI items once per session per theme
+      // AUTO-ONLY BACKGROUND AI SYNC: Silently fetch fresh items once per session per theme
       if (meta.aiEnabled && !aiAutoFetched.has(themeKey)) {
         aiAutoFetched.add(themeKey);
-        fetchAIItems(false);
+        fetchAIItems();
       }
     }
 
     function setStatus(text, highlight = false) {
+      if (statusResetTimer) {
+        clearTimeout(statusResetTimer);
+        statusResetTimer = null;
+      }
       wheelStatus.textContent = text;
       wheelStatus.classList.toggle('highlight', highlight);
     }
 
     /* ========================================================================
-       REAL-TIME AI INTEGRATION (AUTO + MANUAL)
+       REAL-TIME AI INTEGRATION (AUTO-ONLY SILENT BACKGROUND SYNC)
        ======================================================================== */
-    async function fetchAIItems(isManual = false) {
+    async function fetchAIItems() {
       const meta = THEME_META[currentTheme];
       if (!meta || !meta.aiEnabled || isFetchingAI) return;
 
       isFetchingAI = true;
-      btnAiRefresh.classList.add('syncing');
-      btnAiRefresh.textContent = '✦ SYNCING...';
-      if (isManual) {
-        setStatus('✦ FETCHING FRESH IDEAS...', true);
-      }
-
       const targetTheme = currentTheme;
       const existing = lists[targetTheme] || [];
 
@@ -1254,24 +1239,19 @@
 
           if (currentTheme === targetTheme) {
             renderWheelSlots();
-            setStatus(`✦ ADDED ${fresh.length} NEW ITEMS`, true);
-            if (isManual) {
-              vel = 0.65;
-              wasMoving = true;
-            }
+            setStatus(`SYNCED +${fresh.length} NEW`, true);
+            statusResetTimer = setTimeout(() => {
+              if (!wasMoving && !isDragging) {
+                setStatus('READY // FLICK OR SPIN', false);
+              }
+            }, 2000);
           }
-        } else if (isManual && currentTheme === targetTheme) {
-          setStatus('✦ LIST ALREADY FRESH', false);
         }
       } catch (err) {
-        console.warn('AI Refresh unavailable:', err);
-        if (isManual && currentTheme === targetTheme) {
-          setStatus('AI OFFLINE // USING SAVED LIST', false);
-        }
+        // Fail completely silently; continue using default/saved list with zero error UI
+        console.warn('Background AI sync skipped:', err);
       } finally {
         isFetchingAI = false;
-        btnAiRefresh.classList.remove('syncing');
-        btnAiRefresh.textContent = '[ ✦ AI REFRESH ]';
       }
     }
 
@@ -1675,7 +1655,6 @@
     });
 
     document.getElementById('btn-spin').addEventListener('click', triggerSpin);
-    btnAiRefresh.addEventListener('click', () => fetchAIItems(true));
 
     window.addEventListener('resize', renderWheelSlots);
 
